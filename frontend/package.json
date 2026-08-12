@@ -1,0 +1,117 @@
+{
+  "name": "niramaya-hospital",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "@emotion/react": "^11.8.2",
+    "@emotion/styled": "^11.8.1",
+    "@mui/icons-material": "^5.11.0",
+    "@mui/lab": "^5.0.0-alpha.115",
+    "@mui/material": "^5.11.4",
+    "@mui/x-date-pickers": "^5.0.13",
+    "@react-pdf/renderer": "^4.3.0",
+    "@reduxjs/toolkit": "^1.9.1",
+    "@testing-library/jest-dom": "^5.14.1",
+    "@testing-library/react": "^11.2.7",
+    "@testing-library/user-event": "^12.8.3",
+    "@vitejs/plugin-react": "^4.3.1",
+    "axios": "^1.7.7",
+    "buffer": "^6.0.3",
+    "chart.js": "^4.5.0",
+    "cross-env": "^7.0.3",
+    "date-fns": "^2.24.0",
+    "date-fns-tz": "^1.2.2",
+    "dompurify": "^3.0.0",
+    "file-saver": "^2.0.5",
+    "formik": "^2.4.6",
+    "gridstack": "^5.1.1",
+    "hashids": "^2.2.2",
+    "history": "^5.1.0",
+    "html2canvas": "^1.4.1",
+    "html2pdf.js": "^0.10.2",
+    "https-browserify": "^1.0.0",
+    "i18next": "^23.14.0",
+    "jspdf": "^2.5.2",
+    "lodash": "^4.17.21",
+    "nprogress": "^0.2.0",
+    "quill-image-compress": "^1.2.32",
+    "react": "^18.2.0",
+    "react-beautiful-dnd": "^13.1.1",
+    "react-chartjs-2": "^5.3.0",
+    "react-data-grid": "^7.0.0-beta.34",
+    "react-dnd": "^16.0.1",
+    "react-dnd-html5-backend": "^16.0.1",
+    "react-dom": "^18.2.0",
+    "react-dropzone": "^11.4.2",
+    "react-helmet-async": "^1.1.2",
+    "react-hot-toast": "^2.1.1",
+    "react-i18next": "^15.0.1",
+    "react-perfect-scrollbar": "^1.5.8",
+    "react-quill": "^2.0.0",
+    "react-redux": "^8.0.5",
+    "react-router-dom": "^6.6.2",
+    "react-waypoint": "^10.3.0",
+    "stream-http": "^3.2.0",
+    "stylis": "^4.0.10",
+    "stylis-plugin-rtl": "^2.1.0",
+    "swr": "^2.0.0",
+    "url": "^0.11.0",
+    "uuid": "^11.1.0",
+    "vite": "^5.4.3",
+    "vite-plugin-commonjs": "^0.10.1",
+    "vite-plugin-eslint": "^1.8.1",
+    "web-vitals": "^2.1.4",
+    "xlsx": "0.18.5",
+    "yup": "^1.4.0"
+  },
+  "scripts": {
+    "lint": "eslint ./src",
+    "lint-fix": "eslint --fix ./src",
+    "start": "vite --mode production",
+    "dev": "vite --mode dev",
+    "build": "cross-env NODE_OPTIONS=--max-old-space-size=4096 vite build",
+    "serve": "vite preview",
+    "test": "react-app-rewired test",
+    "eject": "react-scripts eject",
+    "build:dev": "env-cmd -f ./.env npm run-script build",
+    "build:prod": "env-cmd -f ./.env.production npm run-script build"
+  },
+  "eslintConfig": {
+    "extends": [
+      "react-app",
+      "react-app/jest"
+    ]
+  },
+  "babel": {
+    "presets": [
+      "@babel/preset-env",
+      "@babel/preset-react"
+    ]
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  },
+  "devDependencies": {
+    "@babel/core": "^7.18.6",
+    "@babel/eslint-parser": "^7.15.8",
+    "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
+    "@babel/preset-react": "^7.14.5",
+    "env-cmd": "^10.1.0",
+    "eslint": "^7.32.0",
+    "eslint-config-airbnb": "^18.2.1",
+    "eslint-plugin-import": "^2.24.2",
+    "eslint-plugin-jsx-a11y": "^6.4.1",
+    "eslint-plugin-react": "^7.26.1",
+    "eslint-plugin-react-hooks": "^4.2.0",
+    "react-app-rewired": "^2.2.1"
+  }
+}

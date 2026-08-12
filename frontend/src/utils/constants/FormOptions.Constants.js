@@ -1,0 +1,10 @@
+export const GENDER_OPTIONS = ['Male', 'Female', 'Transgender'];
+export const MARITAL_STATUS_OPTIONS = ['Married', 'Unmarried', 'Other'];
+export const REGISTRATION_FOR_OPTIONS = ['Self', 'Family'];
+export const NATIONALITY_OPTIONS = ['Indian', 'Other'];
+export const NATIONAL_ID_TYPES = ['Aadhar', 'Voter ID', 'PAN', 'Driving License', 'Passport'];
+export const REFERREL_SOURCE = ['Doctor', 'Hospital', 'Family/Friends', 'Online Search'];
+export const PAYMENT_METHODS = ['Cash', 'UPI', 'FOC', 'Camp', 'Card', 'Insurance', 'Ayushman'];
+export const RELATIONSHIP_OPTIONS = ['Friend', 'Spouse', 'Father', 'Mother', 'Brother', 'Sister'];
+export const BLOOD_GROUP_OPTIONS = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
+export const DEPARTMENT_OPTIONS = ['Cardiology', 'Pediatrics'];

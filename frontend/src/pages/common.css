@@ -1,0 +1,68 @@
+.page-head {
+  padding: 0;
+  border-radius: 0px;
+}
+.page-body {
+    border-radius: 0px;
+    box-shadow: 0px 0px 30px rgba(0, 0, 0, 0.1);
+}
+
+.MuiButton-containedPrimary {
+    background: #3342B5 !important;
+    box-shadow: none;
+}
+.MuiTypography-h5 {
+    color: #000 !important;
+}
+.css-a2bdus-MuiStack-root {
+    background: #3342B5 !important;
+}
+.css-a2bdus-MuiStack-root a {
+    background: transparent;
+}
+.css-a2bdus-MuiStack-root .css-gcc2o7-MuiButton-startIcon svg, .css-a2bdus-MuiStack-root a .css-i9gxme {
+    color: #fff !important;
+    fill: #fff !important;
+}
+.css-pq1gfx {
+    background: #ffffff !important;
+}
+.css-m8ng9u-MuiDrawer-docked .MuiDrawer-paper {
+    background: #ffffff !important;
+    box-shadow: 0px 0px 30px rgba(0, 0, 0, 0.1);
+}
+.css-1qfe2d8 {
+    background: #ffffff !important; 
+}
+.css-sml0uw {
+    box-shadow: none;
+}
+.commonSection {
+    padding: 20px;
+    margin: 0px 20px 20px;
+    box-shadow: 0px 0px 30px rgba(0, 0, 0, 0.1);
+}
+.css-19r6kue-MuiContainer-root {
+    max-width: 100% !important;
+}
+.css-m69qwo-MuiStack-root {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    width: 100%;
+}
+.css-m69qwo-MuiStack-root button {
+    display: flex;  
+    align-items: center;
+    justify-content: center;
+}
+.css-m69qwo-MuiStack-root button > span {
+    margin: 0;
+}
+.css-ulyj8m-MuiInputBase-root-MuiOutlinedInput-root, .css-1noh3m6-MuiInputBase-root-MuiOutlinedInput-root {
+    border-radius: 8px !important;
+    color: #000 !important;
+    
+} 
+.css-1uyq9xe-MuiPaper-root-MuiCard-root {
+    box-shadow: 0px 0px 30px rgba(0, 0, 0, 0.1);
+}

@@ -1,0 +1,18 @@
+<svg viewBox="0 0 1920 1080" width="1920" height="1080"
+    xmlns="http://www.w3.org/2000/svg"
+    xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1">
+    
+    <defs>
+        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="30%" stop-color="rgba(145, 186, 255, 0.4)"/>
+            <stop offset="100%" stop-color="rgba(44, 50, 255, 0.7)"/>
+        </linearGradient>
+    </defs>
+    <rect x="0" y="0" width="1920" height="1080" fill="rgba(218, 222, 247, 1)"></rect>
+    <g transform="translate(1920, -150)">
+        <path d="M0 648C-51 560.7 -102 473.3 -188.7 455.5C-275.3 437.6 -397.7 489.3 -458.2 458.2C-518.7 427.1 -517.3 313.3 -538.6 223.1C-559.9 132.9 -604 66.5 -648 0L0 0Z" fill="url('#gradient')"></path>
+    </g>
+    <g transform="translate(-100, 1080)">
+        <path d="M0 -648C81.9 -637.2 163.8 -626.5 248 -598.7C332.2 -570.9 418.7 -526 455.4 -455.4C492 -384.8 478.8 -288.4 502.6 -208.2C526.4 -128 587.2 -64 648 0L0 0Z" fill="url('#gradient')"></path>
+    </g>
+</svg>
