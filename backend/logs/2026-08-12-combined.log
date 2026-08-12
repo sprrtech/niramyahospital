@@ -1,0 +1,2 @@
+{"level":"info","message":"::1 - - [12/Aug/2026:06:24:00 +0000] \"GET / HTTP/1.1\" 200 38 \"http://localhost:3001/login\" \"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36\"","timestamp":"2026-08-12T06:24:00.746Z"}
+{"level":"info","message":"::1 - - [12/Aug/2026:06:24:00 +0000] \"GET /login HTTP/1.1\" 404 144 \"http://localhost:3001/login\" \"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36\"","timestamp":"2026-08-12T06:24:00.758Z"}

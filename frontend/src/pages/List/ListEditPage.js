@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { DataGrid as ReactDataGrid } from 'react-data-grid';
+import ReactDataGrid from 'react-data-grid';
 import { getListEntriesByListID } from '../../services/api/ListApi';
 import DetailPageLayout from '../../components/layouts/DetailPageLayout/DetailPageLayout';
 import GridSearchSkeleton from '../../components/GridSearchSkeleton/GridSearchSkeleton';
