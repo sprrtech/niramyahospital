@@ -52,17 +52,23 @@ const dbConfig = {
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
+  enableKeepAlive: true,
+  keepAliveInitialDelay: 10000,
+  connectTimeout: 20000,
 };
 
 const pool = mysql.createPool(dbConfig);
 
-export const connection = mysql.createConnection({
-  host: process.env.DB_HOST,
-  port: Number(process.env.DB_PORT),
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-});
+// Verify connectivity at startup without crashing the process on failure.
+pool
+  .getConnection()
+  .then((conn) => {
+    console.log('MySQL connected');
+    conn.release();
+  })
+  .catch((err) => {
+    console.error('MySQL connection failed:', err.code, err.message);
+  });
 
 console.log('DB HOST:', process.env.DB_HOST);
 console.log('DB PORT:', process.env.DB_PORT);

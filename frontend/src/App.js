@@ -32,7 +32,9 @@ function App() {
   });
 
   // New browser router that supports Data APIs
-  const router = createBrowserRouter(routes);
+  const router = createBrowserRouter(routes, {
+    future: { v7_startTransition: true },
+  });
 
   // useScrollReset();
 

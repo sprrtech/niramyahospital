@@ -85,6 +85,7 @@ const LoginForm = (props) => {
             label="Username"
             margin="normal"
             name="username"
+            autoComplete="username"
             onBlur={handleBlur}
             onChange={handleChange}
             type="username"
@@ -99,6 +100,7 @@ const LoginForm = (props) => {
             label="Password"
             margin="normal"
             name="password"
+            autoComplete="current-password"
             onBlur={handleBlur}
             onChange={handleChange}
             type="password"
