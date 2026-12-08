@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { styled } from '@mui/material/styles';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import Sidebar from './Navigation/Sidebar';
 import Navbar from './Navigation/NavBar';
 
@@ -46,8 +47,14 @@ const LayoutContent = styled('div')({
 
 const MainLayout = () => {
   const location = useLocation();
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const lgUp = useMediaQuery((theme) => theme.breakpoints.up('lg'));
+  const [isSidebarOpen, setIsSidebarOpen] = useState(lgUp);
   const layoutContentRef = useRef(null);
+
+  // Open by default on desktop, closed on mobile/tablet (overlay drawer).
+  useEffect(() => {
+    setIsSidebarOpen(lgUp);
+  }, [lgUp]);
 
   useEffect(() => {
     if (layoutContentRef.current) {

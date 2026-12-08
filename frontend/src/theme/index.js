@@ -147,30 +147,42 @@ const themesOptions = {
         active: '#706F6F',
       },
       background: {
-        default: '#F9F9F9',
+        default: '#F4F7FB',
         paper: '#FFFFFF',
-        accent: 'linear-gradient(90deg, rgba(185, 186, 255, 0.35) 30%, rgba(0, 4, 158, 0.3) 100%)}'
+        accent: 'linear-gradient(90deg, rgba(21, 64, 110, 0.12) 0%, rgba(46, 158, 78, 0.18) 100%)'
       },
       error: {
-        contrastText: '#000000',
-        main: '#CF6679',
+        contrastText: '#ffffff',
+        main: '#E03B47',
       },
       mode: 'light',
       primary: {
         contrastText: '#ffffff',
-        main: '#00049E',
+        light: '#2E6CB0',
+        main: '#15406E',
+        dark: '#0E2E52',
+      },
+      secondary: {
+        contrastText: '#ffffff',
+        light: '#5FC27E',
+        main: '#2E9E4E',
+        dark: '#1F7A3A',
       },
       success: {
         contrastText: '#ffffff',
-        main: '#8EC89A',
+        main: '#2E9E4E',
+      },
+      info: {
+        contrastText: '#ffffff',
+        main: '#2E6CB0',
       },
       text: {
-        primary: '#333333',
-        secondary: '#706F6F',
+        primary: '#17293E',
+        secondary: '#5B6B7C',
       },
       warning: {
         contrastText: '#ffffff',
-        main: '#FDC652',
+        main: '#F3A32C',
       },
       board: {
         column: '#E5E7EB',

@@ -5,7 +5,6 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import NavSection from './NavSection';
-import Scrollbar from '../../ui/Scrollbar';
 
 import { openDrawerWidth, closeDrawerWidth, navBarHeight } from './NavBar';
 
@@ -126,36 +125,39 @@ const Sidebar = (props) => {
   const content = (
     <Box
       sx={{
+        display: 'flex',
         flexDirection: 'column',
         borderRight: `1px solid ${muiTheme.palette.divider}`,
         padding: '0px',
         margin: '0px',
-        height: '100%',
-        // background: 'linear-gradient(to right bottom, #0A68B333, #57A32733)',
-        overflowY: 'hidden',
-        '&:hover': {
-          overflowY: 'auto',
+        flex: '1 1 auto',
+        minHeight: 0,
+        overflowY: 'auto',
+        overflowX: 'hidden',
+        '&::-webkit-scrollbar': { width: '6px' },
+        '&::-webkit-scrollbar-thumb': {
+          backgroundColor: 'rgba(21, 64, 110, 0.28)',
+          borderRadius: '3px',
         },
+        '&::-webkit-scrollbar-track': { backgroundColor: 'transparent' },
       }}
     >
-      <Scrollbar>
-        <Box px={1}>
-          {options.map((option) => (
-            <NavSection
-              collapsed={isSidebarOpen ? 0 : 1}
-              key={option.title}
-              pathname={pathname}
-              sx={{
-                '& + &': {
-                  mt: 3,
-                },
-              }}
-              onNavigate={onNavigateHandler}
-              {...option}
-            />
-          ))}
-        </Box>
-      </Scrollbar>
+      <Box px={1} pb={2}>
+        {options.map((option) => (
+          <NavSection
+            collapsed={isSidebarOpen ? 0 : 1}
+            key={option.title}
+            pathname={pathname}
+            sx={{
+              '& + &': {
+                mt: 3,
+              },
+            }}
+            onNavigate={onNavigateHandler}
+            {...option}
+          />
+        ))}
+      </Box>
     </Box>
   );
   if (lgUp) {

@@ -1,7 +1,10 @@
+import { useState } from 'react';
 import * as Yup from 'yup';
 import { Formik } from 'formik';
-import { Box, Button, CircularProgress, FormHelperText, TextField } from '@mui/material';
+import { Box, Button, CircularProgress, FormHelperText, IconButton, InputAdornment, TextField } from '@mui/material';
 import LoginIcon from '@mui/icons-material/Login';
+import Visibility from '@mui/icons-material/Visibility';
+import VisibilityOff from '@mui/icons-material/VisibilityOff';
 
 import { alpha, styled } from '@mui/material/styles';
 import { useDispatch } from 'react-redux';
@@ -41,6 +44,7 @@ const CustomTextField = styled(TextField)({
 
 const LoginForm = (props) => {
   const dispatch = useDispatch();
+  const [showPassword, setShowPassword] = useState(false);
 
   const onLoginHandler = async (values) => {
     try {
@@ -103,9 +107,23 @@ const LoginForm = (props) => {
             autoComplete="current-password"
             onBlur={handleBlur}
             onChange={handleChange}
-            type="password"
+            type={showPassword ? 'text' : 'password'}
             value={values.password}
             variant="standard"
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton
+                    aria-label="toggle password visibility"
+                    onClick={() => setShowPassword((show) => !show)}
+                    onMouseDown={(e) => e.preventDefault()}
+                    edge="end"
+                  >
+                    {showPassword ? <VisibilityOff /> : <Visibility />}
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
           />
           {errors.submit && (
             <Box sx={{ mt: 3 }}>
@@ -130,9 +148,9 @@ const LoginForm = (props) => {
                 marginTop: 2,
                 padding: '15px 20px',
                 color: alpha('#ffffff', 1),
-                background: '#009846',
+                background: '#2E9E4E',
                 '&:hover': {
-                  backgroundColor: '#3342B5',
+                  backgroundColor: '#15406E',
                   color: alpha('#fff', 1),
                 }
               }}

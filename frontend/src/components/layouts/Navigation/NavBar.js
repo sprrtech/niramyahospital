@@ -78,9 +78,20 @@ const Navbar = (props) => {
             sx={{
               flexGrow: 2,
               ml: 2,
+              minWidth: 0,
             }}
           >
-            <Typography variant="h5" sx={{ color: '#706F6F' }}>Welcome to Niramya Hospital Portal</Typography>
+            <Typography
+              variant="h5"
+              noWrap
+              sx={{
+                color: 'text.primary',
+                fontSize: { xs: '1rem', sm: '1.25rem', md: '1.5rem' },
+                display: { xs: 'none', sm: 'block' },
+              }}
+            >
+              Welcome to HospitalCare
+            </Typography>
           </Box>
           <IF condition={showSearchDialog}>
             <Button

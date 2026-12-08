@@ -1,14 +1,17 @@
 import * as Yup from 'yup';
+import { useState } from 'react';
 import { Formik } from 'formik';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
 import toast from 'react-hot-toast';
 
-import { Box, Button, FormHelperText, TextField, InputAdornment } from '@mui/material';
+import { Box, Button, FormHelperText, TextField, InputAdornment, IconButton } from '@mui/material';
 import { alpha, styled } from '@mui/material/styles';
 import VpnKeyIcon from '@mui/icons-material/VpnKey';
 import LockIcon from '@mui/icons-material/Lock';
+import Visibility from '@mui/icons-material/Visibility';
+import VisibilityOff from '@mui/icons-material/VisibilityOff';
 
 import useMounted from '../../../../hooks/useMounted';
 import UserApi from '../../../../services/api/UserApi';
@@ -53,6 +56,8 @@ const ClientPasswordForm = ({ tokenId, ...otherProps }) => {
   const mounted = useMounted();
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const onLoginHandler = async (values, { setErrors, setStatus, setSubmitting }) => {
     try {
@@ -107,13 +112,25 @@ const ClientPasswordForm = ({ tokenId, ...otherProps }) => {
             name="newPassword"
             onBlur={handleBlur}
             onChange={handleChange}
-            type="password"
+            type={showNewPassword ? 'text' : 'password'}
             value={values.newPassword}
             variant="outlined"
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
                   <LockIcon fontSize="small" />
+                </InputAdornment>
+              ),
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton
+                    aria-label="toggle password visibility"
+                    onClick={() => setShowNewPassword((show) => !show)}
+                    edge="end"
+                    sx={{ color: textColor }}
+                  >
+                    {showNewPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
+                  </IconButton>
                 </InputAdornment>
               ),
             }}
@@ -128,13 +145,25 @@ const ClientPasswordForm = ({ tokenId, ...otherProps }) => {
             name="confirmNewPassword"
             onBlur={handleBlur}
             onChange={handleChange}
-            type="password"
+            type={showConfirmPassword ? 'text' : 'password'}
             value={values.confirmNewPassword}
             variant="outlined"
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
                   <LockIcon fontSize="small" />
+                </InputAdornment>
+              ),
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton
+                    aria-label="toggle password visibility"
+                    onClick={() => setShowConfirmPassword((show) => !show)}
+                    edge="end"
+                    sx={{ color: textColor }}
+                  >
+                    {showConfirmPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
+                  </IconButton>
                 </InputAdornment>
               ),
             }}

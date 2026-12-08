@@ -158,6 +158,7 @@ const QueueDisplayBoard = Loadable(
 
 const NotFound = Loadable(lazy(() => import('./pages/error/NotFound')));
 const ServerError = Loadable(lazy(() => import('./pages/error/ServerError')));
+const AccountSetting = Loadable(lazy(() => import('./pages/AccountSetting/AccountSetting')));
 
 const routes = [
   {
@@ -175,6 +176,20 @@ const routes = [
       {
         path: '',
         element: <Dashboard />,
+      },
+    ],
+  },
+  {
+    path: 'account',
+    element: (
+      <AuthGuard>
+        <MainLayout />
+      </AuthGuard>
+    ),
+    children: [
+      {
+        path: '',
+        element: <AccountSetting />,
       },
     ],
   },

@@ -93,7 +93,7 @@ const PaymentDetailModal = ({ open, onClose, selectedRows }) => {
       <Divider />
       <DialogContent>
         <Box ref={printRef}>
-          <Typography variant="h6" gutterBottom>Niramya Hospital</Typography>
+          <Typography variant="h6" gutterBottom>HospitalCare</Typography>
           <Typography variant="body2" sx={{ mb: 2, color: 'text.secondary' }}>
             Payment summary for Patient ID: {patientID} &nbsp;|&nbsp; {selectedRows.length} record{selectedRows.length !== 1 ? 's' : ''} selected
           </Typography>

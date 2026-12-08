@@ -10,11 +10,11 @@ import { useNavigate } from 'react-router-dom';
 import Logo from '../../components/ui/Logo';
 
 const welcomeTextStyleProps = {
-  background: 'linear-gradient(to right, rgba(145, 133, 190, 0.7) 30%, rgba(44, 50, 255, 0.7) 120%)',
+  background: 'linear-gradient(to right, #15406E 20%, #2E9E4E 100%)',
   backgroundClip: 'text',
   WebkitBackgroundClip: 'text',
   WebkitTextFillColor: 'transparent',
-  fontWeight: '300' };
+  fontWeight: '400' };
 
 const Login = () => {
   const navigate = useNavigate();
@@ -31,7 +31,7 @@ const Login = () => {
   return (
     <>
       <Helmet>
-        <title>Niramya | Login</title>
+        <title>HospitalCare | Login</title>
       </Helmet>
 
       <Stack
@@ -77,8 +77,8 @@ const Login = () => {
                   </div>
                 </div>
 
-                <div style={{ color: 'rgba(0, 4, 158, 0.75)', marginTop: 4, textAlign: 'center', fontWeight: '700', fontSize: '26px' }}>
-                  Niramya Hospital Portal
+                <div style={{ color: '#15406E', marginTop: 4, textAlign: 'center', fontWeight: '700', fontSize: '26px' }}>
+                  HospitalCare
                 </div>
               </Box>
               <Box

@@ -341,7 +341,7 @@ const QueueDisplayBoard = () => {
         }}
       >
         <Typography variant="h6" fontWeight="bold">
-          Niramya Hospital — Patient Queue
+          HospitalCare — Patient Queue
         </Typography>
         <Typography variant="body2" sx={{ opacity: 0.8 }}>
           {format(new Date(), 'EEEE, dd MMM yyyy')}

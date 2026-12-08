@@ -54,8 +54,7 @@ const ThemeSwitch = (props) => {
     <StyledSwitch
       checked={checked}
       onChange={onChange}
-      disabled
-      inputProps={{ 'aria-label': 'controlled' }}
+      inputProps={{ 'aria-label': 'toggle light and dark theme' }}
     />
   );
 };

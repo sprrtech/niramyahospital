@@ -114,7 +114,7 @@ const DepartmentSearch = () => {
 
   return (
     <SearchPageLayout
-      title="Departments | Niramya Hospital"
+      title="Departments | HospitalCare"
       headerText="Departments"
       navLinks={breadcrumbsLinks}
       FilterComponent={[]}

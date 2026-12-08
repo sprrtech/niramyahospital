@@ -114,7 +114,7 @@ const RoleSearch = () => {
 
   return (
     <SearchPageLayout
-      title="Roles | Niramya Hospital"
+      title="Roles | HospitalCare"
       headerText="Roles"
       navLinks={breadcrumbsLinks}
       FilterComponent={[]}

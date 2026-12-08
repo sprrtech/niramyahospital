@@ -38,7 +38,7 @@ const NavItem = (props) => {
     setOpen((prevOpen) => !prevOpen);
   };
 
-  let paddingLeft = active ? 24 : 16;
+  let paddingLeft = 16;
 
   if (depth > 0) {
     paddingLeft = 32 + 8 * depth;
@@ -89,18 +89,22 @@ const NavItem = (props) => {
               onClick={handleToggle}
               startIcon={icon}
               sx={{
-                color: `${theme.palette.text.primary}`,
-                // color: '#f4f5f7',
-                fontWeight: 'medium',
+                borderRadius: '10px',
+                my: '2px',
+                color: `${theme.palette.text.secondary}`,
+                fontWeight: 500,
                 justifyContent: 'flex-start',
                 pl: `${paddingLeft}px`,
                 pr: '8px',
-                py: '12px',
+                py: '10px',
                 textAlign: 'left',
                 textTransform: 'none',
                 width: `${collapsed ? '0px' : '100%'}`,
                 '& svg': {
                   color: 'action.active',
+                },
+                '&:hover': {
+                  background: theme.palette.mode === 'light' ? 'rgba(21, 64, 110, 0.07)' : 'rgba(255, 255, 255, 0.07)',
                 },
               }}
               variant="text"
@@ -117,86 +121,56 @@ const NavItem = (props) => {
   }
 
   // Leaf
+  const isLight = theme.palette.mode === 'light';
   return (
-    <>
-      <Stack
-        direction="row"
+    <ListItem
+      disableGutters
+      sx={{
+        display: 'block',
+        py: 0,
+      }}
+      onMouseEnter={handlePopoverOpen}
+      onMouseLeave={handlePopoverClose}
+    >
+      <Button
+        component={path && RouterLink}
+        startIcon={icon}
+        onClick={() => onNavigate(path)}
         sx={{
-          ...(active && {
-            borderLeftColor: theme.palette.primary.main,
-            borderLeftWidth: 6,
-            borderLeftStyle: 'solid',
-            // borderTopLeftRadius: 2,
-            // borderBottomLeftRadius: 2,
-            ml: -1
-          }),
+          borderRadius: '10px',
+          my: '2px',
+          color: active ? '#ffffff' : theme.palette.text.secondary,
+          fontWeight: active ? 600 : 500,
+          justifyContent: 'flex-start',
+          textAlign: 'left',
+          pl: `${paddingLeft}px`,
+          pr: '10px',
+          py: '10px',
+          textTransform: 'none',
+          width: '100%',
+          transition: 'background .15s ease, color .15s ease, box-shadow .15s ease',
+          background: active ? theme.palette.primary.main : 'transparent',
+          boxShadow: active ? '0 6px 16px rgba(21, 64, 110, 0.28)' : 'none',
+          '& svg': {
+            color: active ? '#ffffff' : theme.palette.text.secondary,
+          },
+          '& svg.activeIcon': {
+            color: 'success.main',
+          },
+          '&:hover': {
+            background: active
+              ? theme.palette.primary.main
+              : (isLight ? 'rgba(21, 64, 110, 0.07)' : 'rgba(255, 255, 255, 0.07)'),
+          },
         }}
+        variant="text"
+        to={path}
       >
-        <ListItem
-          disableGutters
-          sx={{
-            display: 'flex',
-            py: 0,
-            ml: active ? -0.75 : 0
-          }}
-          onMouseEnter={handlePopoverOpen}
-          onMouseLeave={handlePopoverClose}
-        >
-          <Button
-            component={path && RouterLink}
-            startIcon={icon}
-            onClick={() => onNavigate(path)}
-          // endIcon={active && <FiberManualRecordIcon className="activeIcon" sx={{ width: 10 }} />}
-            sx={{
-              borderRadius: '0 12px 12px 0',
-              color: `${theme.palette.text.primary}`,
-              fontWeight: '500',
-              justifyContent: 'flex-start',
-              textAlign: 'left',
-              pl: `${paddingLeft}px`,
-              pr: '8px',
-              py: '12px',
-              textTransform: 'none',
-              width: '100%',
-              // width: `${collapsed ? '0px' : '100%'}`,
-              '& svg': {
-                color: 'action.active',
-              },
-              // '&::after': {
-              //   content: '""',
-              //   display: 'block',
-              //   position: 'absolute',
-              //   top: 'calc(50% - 3px)',
-              //   left: '19px',
-              //   bottom: 0,
-              //   border: '1px solid #333',
-              //   borderRadius: '50%',
-              //   width: '5px',
-              //   height: '5px',
-              //   backgroundColor: 'primary.main',
-              // },
-              '& svg.activeIcon': {
-                color: 'success.main',
-              },
-              ...(active && {
-                // color: "primary.main",
-                fontWeight: '700',
-                // '& svg': {
-                //   color: 'warning.main',
-                // },
-                background: `${theme.palette.background.accent}`
-              }),
-            }}
-            variant="text"
-            to={path}
-          >
-            <Box sx={{ flexGrow: 1 }}>{collapsed ? '' : title}</Box>
-            {info}
-          </Button>
-        </ListItem>
-        {collapsed ? showPopover : null}
-      </Stack>
-    </>
+        <Box sx={{ flexGrow: 1 }}>{collapsed ? '' : title}</Box>
+        {info}
+      </Button>
+      {collapsed ? showPopover : null}
+    </ListItem>
   );
 };
 

@@ -119,7 +119,7 @@ const LabTestListSearch = () => {
 
   return (
     <SearchPageLayout
-      title="Lab Test | Niramya Hospital"
+      title="Lab Test | HospitalCare"
       headerText="Lab Tests"
       navLinks={breadcrumbsLinks}
       FilterComponent={[]}

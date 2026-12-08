@@ -119,7 +119,7 @@ const RediologySearch = () => {
 
   return (
     <SearchPageLayout
-      title="Radiology | Niramya Hospital"
+      title="Radiology | HospitalCare"
       headerText="Radiology"
       navLinks={breadcrumbsLinks}
       FilterComponent={[]}

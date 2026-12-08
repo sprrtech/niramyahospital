@@ -122,18 +122,21 @@ const NavSection = (props) => {
           disableGutters
           disableSticky
           sx={{
-            color: `${theme.palette.text.primary}`,
-            // color: '#f4f5f7',
-            fontSize: '0.75rem',
-            lineHeight: 2.5,
+            color: theme.palette.text.secondary,
+            fontSize: '0.7rem',
+            letterSpacing: '0.06em',
+            lineHeight: 2.2,
             fontWeight: 700,
             textTransform: 'uppercase',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
             cursor: 'pointer',
+            borderRadius: '8px',
+            px: 0.5,
+            mt: 0.5,
             '&:hover': {
-              backgroundColor: theme.palette.mode === 'light' ? 'rgba(189, 17, 48, 0.04)' : 'rgba(199, 153, 0, 0.08)',
+              backgroundColor: theme.palette.mode === 'light' ? 'rgba(21, 64, 110, 0.05)' : 'rgba(255, 255, 255, 0.05)',
             },
           }}
           onClick={() => setIsExpanded(!isExpanded)}

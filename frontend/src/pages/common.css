@@ -8,14 +8,13 @@
 }
 
 .MuiButton-containedPrimary {
-    background: #3342B5 !important;
     box-shadow: none;
 }
 .MuiTypography-h5 {
-    color: #000 !important;
+    font-weight: 700;
 }
 .css-a2bdus-MuiStack-root {
-    background: #3342B5 !important;
+    background: #15406E !important;
 }
 .css-a2bdus-MuiStack-root a {
     background: transparent;
@@ -41,9 +40,6 @@
     padding: 20px;
     margin: 0px 20px 20px;
     box-shadow: 0px 0px 30px rgba(0, 0, 0, 0.1);
-}
-.css-19r6kue-MuiContainer-root {
-    max-width: 100% !important;
 }
 .css-m69qwo-MuiStack-root {
     flex-direction: row-reverse;
