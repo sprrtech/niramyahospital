@@ -1,7 +1,7 @@
 import { Add, Delete, Edit } from '@mui/icons-material';
 import { Box, Button, IconButton } from '@mui/material';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import DataGrid from 'react-data-grid';
+import DataGrid from '../../components/Table/HCDataGrid';
 import SearchPageLayout from '../../components/layouts/SearchPageLayout/SearchPageLayout';
 import { useTranslation } from 'react-i18next';
 import { deleteDepartmentByDepartmentID, getDepartmentList } from '../../services/api/DepartmentApi';

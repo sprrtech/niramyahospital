@@ -6,7 +6,7 @@ import {
   TextField, Typography,
 } from '@mui/material';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import DataGrid from 'react-data-grid';
+import DataGrid from '../../components/Table/HCDataGrid';
 import IF from '../../components/ui/IF';
 import { getPaymentRecords } from '../../services/api/PaymentApi';
 import { format } from 'date-fns';

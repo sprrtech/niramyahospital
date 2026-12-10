@@ -505,10 +505,10 @@ const routes = [
       },
     ],
   },
-  // ── Public display board — no auth required ──
+  // ── Public full-screen display board for TV screens — no auth required ──
   {
-    path: 'queue/display',
-    element: <QueueDisplayBoard />,
+    path: 'queue/tv',
+    element: <QueueDisplayBoard fullScreen />,
   },
   {
     path: 'queue',
@@ -521,6 +521,10 @@ const routes = [
       {
         path: '',
         element: <QueueManagement />,
+      },
+      {
+        path: 'display',
+        element: <QueueDisplayBoard />,
       },
     ],
   },

@@ -17,6 +17,7 @@ import {
      getAnyaliticalDataForIPD,
      getAnyaliticalDataForAppointments
     } from '../controllers/masterDataController.js';
+import { getDashboardCharts } from '../controllers/dashboardChartsController.js';
 
 const router = express.Router();
 
@@ -25,6 +26,9 @@ router.get('/masterdata/doctors/autocomplete', getPaginatedMasterDataForDoctors)
 router.get('/masterdata/Departments/autocomplete', getPaginatedMasterDataForDepartments);
 
 router.get('/masterdata/dashboard', getDashboardData);
+
+// Read-only aggregates for the dashboard charts (?year=YYYY optional).
+router.get('/masterdata/dashboard/charts', getDashboardCharts);
 
 router.post('/masterdata/GetLinkTableData', getLinkTableData);
 

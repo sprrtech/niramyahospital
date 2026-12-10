@@ -13,6 +13,8 @@ import toast from 'react-hot-toast';
 import { LabCategory } from '../../components/Table/AppointmentTable/DoctorActionModal';
 import { insertLabOnlyPatient } from '../../services/api/LabPatientApi';
 import IF from '../../components/ui/IF';
+import PageHeader, { PageContainer } from '../../components/ui/PageHeader';
+import { Card as HCCard } from '@mui/material';
 import { isEmpty } from 'lodash';
 import { getPatientByMobileOrPatientID } from '../../services/api/PatientApi';
 import { LoadingButton } from '@mui/lab';
@@ -213,10 +215,13 @@ const BookLabTestPage = ({ onSuccess }) => {
 
   return (
     <>
-      <Box sx={{ p: 3 }}>
-        <Typography variant="h5" gutterBottom>
-          Book Test for Pathology
-        </Typography>
+      <PageContainer>
+        <PageHeader
+          title="Book Test for Pathology"
+          subtitle="Find an existing patient or enter details for a walk-in, then choose the tests."
+          breadcrumbs={[{ to: '/', text: 'Home' }, { text: 'Pathology' }, { text: 'Book a Test' }]}
+        />
+        <HCCard sx={{ p: { xs: 2, sm: 3 } }}>
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <ToggleButtonGroup
@@ -232,7 +237,7 @@ const BookLabTestPage = ({ onSuccess }) => {
             </ToggleButtonGroup>
           </Grid>
           <IF condition={patientType === 'Internal'}>
-            <Grid item xs={6}>
+            <Grid item xs={12} sm={6}>
               <TextField
                 fullWidth
                 size="small"
@@ -241,7 +246,7 @@ const BookLabTestPage = ({ onSuccess }) => {
                 onChange={handleSearchStringChange}
               />
             </Grid>
-            <Grid item xs={6}>
+            <Grid item xs={12} sm={6}>
               <LoadingButton
                 loading={isSearching} loadingPosition="start" onClick={searchPatient} size="small" sx={{ ml: 1 }}
                 variant="contained"
@@ -250,7 +255,7 @@ const BookLabTestPage = ({ onSuccess }) => {
               </LoadingButton>
             </Grid>
           </IF>
-          <Grid item xs={4}>
+          <Grid item xs={12} sm={6} md={4}>
             <TextField
               fullWidth
               size="small"
@@ -261,7 +266,7 @@ const BookLabTestPage = ({ onSuccess }) => {
               helperText={errors.PatientName}
             />
           </Grid>
-          <Grid item xs={4}>
+          <Grid item xs={12} sm={6} md={4}>
             <TextField
               fullWidth
               size="small"
@@ -272,7 +277,7 @@ const BookLabTestPage = ({ onSuccess }) => {
               helperText={errors.Mobile}
             />
           </Grid>
-          <Grid item xs={2}>
+          <Grid item xs={6} md={2}>
             <TextField
               fullWidth
               size="small"
@@ -282,7 +287,7 @@ const BookLabTestPage = ({ onSuccess }) => {
               onChange={(e) => handleFieldChange('Age', e.target.value)}
             />
           </Grid>
-          <Grid item xs={2}>
+          <Grid item xs={6} md={2}>
             <TextField
               fullWidth
               size="small"
@@ -292,7 +297,7 @@ const BookLabTestPage = ({ onSuccess }) => {
               onChange={(e) => handleFieldChange('Sex', e.target.value)}
             />
           </Grid>
-          <Grid item xs={6}>
+          <Grid item xs={12} sm={6}>
             <TextField
               fullWidth
               size="small"
@@ -301,7 +306,7 @@ const BookLabTestPage = ({ onSuccess }) => {
               onChange={(e) => handleFieldChange('ReferredBy', e.target.value)}
             />
           </Grid>
-          <Grid item xs={3}>
+          <Grid item xs={12} sm={6} md={3}>
             <TextField
               fullWidth
               size="small"
@@ -310,7 +315,7 @@ const BookLabTestPage = ({ onSuccess }) => {
               onChange={(e) => handleFieldChange('IdentificationDocType', e.target.value)}
             />
           </Grid>
-          <Grid item xs={3}>
+          <Grid item xs={12} sm={6} md={3}>
             <TextField
               fullWidth
               size="small"
@@ -319,7 +324,7 @@ const BookLabTestPage = ({ onSuccess }) => {
               onChange={(e) => handleFieldChange('IdentificationDocNumber', e.target.value)}
             />
           </Grid>
-          <Grid item xs={6}>
+          <Grid item xs={12} sm={6}>
             <DateTimePicker
               label="Sample Collected On"
               value={formData.SampleCollectedOn}
@@ -328,7 +333,7 @@ const BookLabTestPage = ({ onSuccess }) => {
             />
           </Grid>
           <Grid item xs={12}>
-            <Typography>Lab Tests</Typography>
+            <Typography variant="overline" color="text.secondary">Lab Tests</Typography>
           </Grid>
           <Grid item xs={12}>
             <LabCategory selectedTests={selectedTests} setSelectedTests={(tests) => { setSelectedTests(tests); if (errors.tests) setErrors((prev) => ({ ...prev, tests: '' })); }} />
@@ -344,15 +349,19 @@ const BookLabTestPage = ({ onSuccess }) => {
             />
           </Grid>
           <Grid item xs={12}>
-            Total: {selectedTests?.reduce((acc, curr) => acc + curr?.Cost, 0)}
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', p: 2, borderRadius: 2, bgcolor: 'background.subtle', border: '1px solid', borderColor: 'divider' }}>
+              <Typography variant="body2" color="text.secondary">Total</Typography>
+              <Typography variant="h5" className="tabular-nums">₹ {selectedTests?.reduce((acc, curr) => acc + curr?.Cost, 0)}</Typography>
+            </Box>
           </Grid>
         </Grid>
-        <Box sx={{ mt: 3, textAlign: 'right' }}>
-          <Button variant="contained" onClick={handleSubmit}>
+        <Box sx={{ mt: 3, pt: 2.5, borderTop: '1px solid', borderColor: 'divider', display: 'flex', justifyContent: 'flex-end' }}>
+          <Button variant="contained" size="large" onClick={handleSubmit}>
             Submit
           </Button>
         </Box>
-      </Box>
+        </HCCard>
+      </PageContainer>
     </>
   );
 };

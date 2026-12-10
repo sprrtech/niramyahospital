@@ -1,14 +1,21 @@
+import { alpha as hcAlpha } from '@mui/material/styles';
 import {
-  Box, Button, Card, CardContent, Chip, CircularProgress,
+  Avatar, Box, Button, ButtonBase, Card, Chip, CircularProgress, Collapse,
   Dialog, DialogActions, DialogContent, DialogTitle, Divider,
   FormControl, Grid, IconButton, InputLabel, MenuItem,
   Select, Stack, TextField, Tooltip, Typography,
 } from '@mui/material';
 import {
-  ArrowForward as CallNextIcon,
+  Campaign as CallNextIcon,
   Close as CloseIcon,
   Refresh as RefreshIcon,
   Warning as EmergencyIcon,
+  ExpandMore as ExpandMoreIcon,
+  PeopleAltOutlined as TotalIcon,
+  HourglassTopRounded as WaitingIcon,
+  RecordVoiceOverOutlined as CalledIcon,
+  MedicalServicesOutlined as ConsultIcon,
+  TaskAltRounded as DoneIcon,
 } from '@mui/icons-material';
 import { LoadingButton } from '@mui/lab';
 import { DatePicker } from '@mui/x-date-pickers';
@@ -40,52 +47,110 @@ const ALLOWED_TRANSITIONS = {
   Cancelled: [],
 };
 
+
 const STATUS_STYLE = {
-  Waiting: { bg: '#e3f2fd', color: '#1565c0', label: 'Waiting' },
-  Called: { bg: '#fff8e1', color: '#f57f17', label: 'Called' },
-  InConsultation: { bg: '#e8f5e9', color: '#2e7d32', label: 'In Consultation' },
-  Done: { bg: '#f5f5f5', color: '#616161', label: 'Done' },
-  Skipped: { bg: '#fce4ec', color: '#880e4f', label: 'Skipped' },
-  Cancelled: { bg: '#ffebee', color: '#b71c1c', label: 'Cancelled' },
+  Waiting: { color: '#D98A0B', label: 'Waiting' },
+  Called: { color: '#1EA0E6', label: 'Called' },
+  InConsultation: { color: '#0F52AE', label: 'In Consultation' },
+  Done: { color: '#1E9A55', label: 'Done' },
+  Skipped: { color: '#7C5CC4', label: 'Skipped' },
+  Cancelled: { color: '#DC3545', label: 'Cancelled' },
 };
 
 const AUTO_REFRESH_INTERVAL = 30000; // 30 seconds
 
+const initialsOf = (name) => String(name || '')
+  .replace(/^dr\.?\s*/i, '')
+  .split(/\s+/)
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((p) => p[0])
+  .join('')
+  .toUpperCase() || 'DR';
+
 // ─── Status chip ──────────────────────────────────────────────────────────────
 
 const StatusChip = ({ status }) => {
-  const s = STATUS_STYLE[status] ?? { bg: '#f5f5f5', color: '#333', label: status };
+  const s = STATUS_STYLE[status] ?? { color: '#7A8394', label: status };
   return (
-    <Chip
-      label={s.label}
-      size="small"
-      sx={{ backgroundColor: s.bg, color: s.color, fontWeight: 600, fontSize: 11 }}
-    />
+    <Box
+      component="span"
+      sx={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 0.75,
+        px: 1,
+        height: 24,
+        borderRadius: '12px',
+        bgcolor: hcAlpha(s.color, 0.1),
+        color: s.color,
+        fontSize: 12,
+        fontWeight: 600,
+        whiteSpace: 'nowrap',
+        flexShrink: 0,
+      }}
+    >
+      <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: s.color }} />
+      {s.label}
+    </Box>
   );
 };
 
-// ─── Stats bar per doctor ─────────────────────────────────────────────────────
+// ─── Summary tiles (whole day) ────────────────────────────────────────────────
 
-const DoctorStatsBar = ({ stats }) => (
-  <Stack direction="row" spacing={1} flexWrap="wrap">
-    {['Waiting', 'Called', 'InConsultation', 'Done', 'Skipped', 'Cancelled'].map((s) => (
-      <Chip
-        key={s}
-        label={`${STATUS_STYLE[s]?.label ?? s}: ${stats[s] ?? 0}`}
-        size="small"
-        sx={{ backgroundColor: STATUS_STYLE[s]?.bg, color: STATUS_STYLE[s]?.color, fontSize: 11 }}
-      />
-    ))}
-    {stats.Emergency > 0 && (
-      <Chip
-        icon={<EmergencyIcon fontSize="small" />}
-        label={`Emergency: ${stats.Emergency}`}
-        size="small"
-        color="error"
-      />
-    )}
-  </Stack>
+const SummaryTile = ({ icon, label, value, color }) => (
+  <Box
+    sx={{
+      p: 1.75,
+      borderRadius: '14px',
+      border: '1px solid',
+      borderColor: 'divider',
+      bgcolor: 'background.paper',
+      display: 'flex',
+      alignItems: 'center',
+      gap: 1.5,
+      minWidth: 0,
+    }}
+  >
+    <Box sx={{ width: 38, height: 38, borderRadius: '11px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color, bgcolor: hcAlpha(color, 0.12), '& svg': { fontSize: 20 } }}>
+      {icon}
+    </Box>
+    <Box sx={{ minWidth: 0 }}>
+      <Typography sx={{ fontWeight: 700, fontSize: '1.375rem', lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>{value}</Typography>
+      <Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block' }}>{label}</Typography>
+    </Box>
+  </Box>
 );
+
+// ─── Progress bar per doctor ──────────────────────────────────────────────────
+
+const ProgressStrip = ({ stats }) => {
+  const parts = ['Done', 'InConsultation', 'Called', 'Waiting', 'Skipped', 'Cancelled']
+    .map((k) => ({ k, n: Number(stats[k] ?? 0) }))
+    .filter((p) => p.n > 0);
+  const total = parts.reduce((a, p) => a + p.n, 0);
+  return (
+    <Box>
+      <Stack direction="row" sx={{ height: 8, borderRadius: 4, overflow: 'hidden', bgcolor: 'action.hover', gap: '2px' }}>
+        {parts.map((p) => (
+          <Tooltip key={p.k} title={`${STATUS_STYLE[p.k].label}: ${p.n}`}>
+            <Box sx={{ width: `${(p.n / total) * 100}%`, bgcolor: STATUS_STYLE[p.k].color }} />
+          </Tooltip>
+        ))}
+      </Stack>
+      <Stack direction="row" sx={{ mt: 1, flexWrap: 'wrap', columnGap: 1.75, rowGap: 0.5 }}>
+        {parts.map((p) => (
+          <Stack key={p.k} direction="row" alignItems="center" spacing={0.6}>
+            <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: STATUS_STYLE[p.k].color }} />
+            <Typography variant="caption" color="text.secondary">{STATUS_STYLE[p.k].label}</Typography>
+            <Typography variant="caption" sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{p.n}</Typography>
+          </Stack>
+        ))}
+        {total === 0 && <Typography variant="caption" color="text.secondary">No patients yet</Typography>}
+      </Stack>
+    </Box>
+  );
+};
 
 // ─── Update Status Modal ──────────────────────────────────────────────────────
 
@@ -186,57 +251,69 @@ const UpdateStatusModal = ({ open, onClose, appointment, onSuccess }) => {
   );
 };
 
-// ─── Queue card for a single patient ─────────────────────────────────────────
+// ─── Queue row for a single patient ──────────────────────────────────────────
 
-const QueueCard = ({ entry, onStatusClick }) => {
+const QueueRow = ({ entry, onStatusClick }) => {
   const s = STATUS_STYLE[entry.QueueStatus] ?? STATUS_STYLE.Waiting;
+  const closed = ['Done', 'Cancelled'].includes(entry.QueueStatus);
+  const meta = [entry.Age ? `${entry.Age}y` : '', entry.Gender, entry.Mobile].filter(Boolean).join(' · ');
   return (
-    <Card
-      variant="outlined"
-      sx={{
-        borderLeft: `4px solid ${s.color}`,
-        opacity: ['Done', 'Cancelled'].includes(entry.QueueStatus) ? 0.55 : 1,
-        cursor: 'pointer',
-        '&:hover': { boxShadow: 2 },
-      }}
+    <ButtonBase
       onClick={() => onStatusClick(entry)}
+      sx={{
+        width: '100%',
+        textAlign: 'left',
+        justifyContent: 'flex-start',
+        gap: 1.5,
+        px: 1.25,
+        py: 1,
+        borderRadius: '12px',
+        opacity: closed ? 0.6 : 1,
+        transition: 'background-color 120ms',
+        '&:hover': { bgcolor: 'action.hover' },
+      }}
     >
-      <CardContent sx={{ py: 1, px: 1.5, '&:last-child': { pb: 1 } }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-              <Typography variant="h6" sx={{ lineHeight: 1, fontWeight: 700, color: s.color }}>
-                #{entry.QueueNumber}
-              </Typography>
-              {entry.IsEmergency ? (
-                <Tooltip title="Emergency">
-                  <EmergencyIcon fontSize="small" color="error" />
-                </Tooltip>
-              ) : null}
-            </Box>
-            <Typography variant="subtitle2" fontWeight="bold" sx={{ mt: 0.25 }}>
-              {entry.PatientName}
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              {entry.Age ? `${entry.Age}y` : ''}{entry.Gender ? ` · ${entry.Gender}` : ''}
-              {entry.Mobile ? ` · ${entry.Mobile}` : ''}
-            </Typography>
-            {entry.ReasonForVisit && (
-              <Typography variant="caption" display="block" color="text.secondary" noWrap>
-                {entry.ReasonForVisit}
-              </Typography>
-            )}
-          </Box>
-          <StatusChip status={entry.QueueStatus} />
-        </Box>
-      </CardContent>
-    </Card>
+      <Box
+        sx={{
+          width: 38,
+          height: 38,
+          flexShrink: 0,
+          borderRadius: '10px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontWeight: 700,
+          fontSize: 15,
+          color: s.color,
+          bgcolor: hcAlpha(s.color, 0.1),
+          border: `1px solid ${hcAlpha(s.color, 0.25)}`,
+          position: 'relative',
+        }}
+      >
+        {entry.QueueNumber}
+        {entry.IsEmergency ? (
+          <Tooltip title="Emergency">
+            <EmergencyIcon sx={{ position: 'absolute', top: -7, right: -7, fontSize: 16, color: 'error.main', bgcolor: 'background.paper', borderRadius: '50%' }} />
+          </Tooltip>
+        ) : null}
+      </Box>
+      <Box sx={{ minWidth: 0, flexGrow: 1 }}>
+        <Typography variant="body2" noWrap sx={{ fontWeight: 600, color: 'text.primary' }}>{entry.PatientName}</Typography>
+        <Tooltip title={entry.ReasonForVisit || ''} placement="bottom-start">
+          <Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block' }}>
+            {[meta, entry.ReasonForVisit].filter(Boolean).join(' — ')}
+          </Typography>
+        </Tooltip>
+      </Box>
+      <StatusChip status={entry.QueueStatus} />
+    </ButtonBase>
   );
 };
 
 // ─── Doctor panel ─────────────────────────────────────────────────────────────
 
 const DoctorPanel = ({ doctorData, statsMap, onStatusClick, onCallNext, callingNext }) => {
+  const [showClosed, setShowClosed] = useState(false);
   const stats = statsMap[doctorData.DoctorID] ?? {};
   const activeEntries = doctorData.Queue.filter(
     (e) => !['Done', 'Cancelled'].includes(e.QueueStatus)
@@ -244,63 +321,123 @@ const DoctorPanel = ({ doctorData, statsMap, onStatusClick, onCallNext, callingN
   const doneEntries = doctorData.Queue.filter(
     (e) => ['Done', 'Cancelled'].includes(e.QueueStatus)
   );
+  const serving = activeEntries.find((e) => e.QueueStatus === 'InConsultation')
+    ?? activeEntries.find((e) => e.QueueStatus === 'Called');
+  const upcoming = activeEntries.filter((e) => e !== serving);
+  const waitingCount = activeEntries.filter((e) => e.QueueStatus === 'Waiting').length;
 
   return (
-    <Card variant="outlined" sx={{ height: '100%' }}>
-      <CardContent sx={{ pb: 1 }}>
-        {/* Doctor header */}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
-          <Box>
-            <Typography variant="subtitle1" fontWeight="bold">
-              {doctorData.DoctorName ?? 'Unassigned'}
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              {doctorData.DepartmentName ?? ''}
-              {doctorData.RoomNo ? ` · Room ${doctorData.RoomNo}` : ''}
-            </Typography>
-          </Box>
-          <LoadingButton
-            size="small"
-            variant="contained"
-            startIcon={<CallNextIcon fontSize="small" />}
-            loading={callingNext}
-            loadingPosition="start"
-            onClick={() => onCallNext(doctorData.DoctorID)}
-            disabled={!activeEntries.some((e) => e.QueueStatus === 'Waiting')}
-          >
-            Call Next
-          </LoadingButton>
+    <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+      {/* Doctor header */}
+      <Stack direction="row" spacing={1.5} alignItems="center" sx={{ p: 2, pb: 1.75 }}>
+        <Avatar sx={{ width: 42, height: 42, fontSize: 14, fontWeight: 700, bgcolor: (t) => hcAlpha(t.palette.primary.main, 0.12), color: 'primary.main' }}>
+          {initialsOf(doctorData.DoctorName)}
+        </Avatar>
+        <Box sx={{ minWidth: 0, flexGrow: 1 }}>
+          <Typography variant="subtitle1" noWrap sx={{ fontWeight: 700, lineHeight: 1.3 }}>
+            {doctorData.DoctorName ?? 'Unassigned'}
+          </Typography>
+          <Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block' }}>
+            {[doctorData.DepartmentName, doctorData.RoomNo && `Room ${doctorData.RoomNo}`].filter(Boolean).join(' · ')}
+          </Typography>
         </Box>
+        {Number(stats.Emergency) > 0 && (
+          <Tooltip title={`${stats.Emergency} emergency`}>
+            <Chip size="small" color="error" icon={<EmergencyIcon />} label={stats.Emergency} sx={{ fontWeight: 700 }} />
+          </Tooltip>
+        )}
+      </Stack>
 
-        <DoctorStatsBar stats={stats} />
-        <Divider sx={{ my: 1 }} />
+      <Box sx={{ px: 2 }}>
+        <ProgressStrip stats={stats} />
+      </Box>
 
-        {/* Active queue */}
-        <Stack spacing={0.75}>
-          {activeEntries.length === 0 && (
-            <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 1 }}>
-              No active patients
-            </Typography>
+      {/* Now serving */}
+      <Box
+        sx={{
+          mx: 2,
+          mt: 2,
+          p: 1.5,
+          borderRadius: '14px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1.5,
+          color: serving ? '#FFFFFF' : 'text.secondary',
+          background: serving ? 'linear-gradient(120deg, #0F52AE 0%, #1478B8 70%, #1E9A55 130%)' : 'none',
+          bgcolor: serving ? undefined : 'action.hover',
+        }}
+      >
+        <Box sx={{ minWidth: 0, flexGrow: 1 }}>
+          <Typography sx={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', opacity: 0.8 }}>
+            Now serving
+          </Typography>
+          {serving ? (
+            <ButtonBase onClick={() => onStatusClick(serving)} sx={{ display: 'block', textAlign: 'left', borderRadius: 1, maxWidth: '100%' }}>
+              <Typography noWrap sx={{ fontWeight: 600, fontSize: 14 }}>
+                <Box component="span" sx={{ fontSize: 20, fontWeight: 800, mr: 1 }}>#{serving.QueueNumber}</Box>
+                {serving.PatientName}
+              </Typography>
+              <Typography noWrap sx={{ fontSize: 12, opacity: 0.8 }}>
+                {STATUS_STYLE[serving.QueueStatus]?.label}{serving.ReasonForVisit ? ` · ${serving.ReasonForVisit}` : ''}
+              </Typography>
+            </ButtonBase>
+          ) : (
+            <Typography sx={{ fontSize: 14 }}>No one with the doctor</Typography>
           )}
-          {activeEntries.map((e) => (
-            <QueueCard key={e.AppointmentID} entry={e} onStatusClick={onStatusClick} />
+        </Box>
+        <LoadingButton
+          size="small"
+          variant="contained"
+          startIcon={<CallNextIcon fontSize="small" />}
+          loading={callingNext}
+          loadingPosition="start"
+          onClick={() => onCallNext(doctorData.DoctorID)}
+          disabled={!activeEntries.some((e) => e.QueueStatus === 'Waiting')}
+          sx={serving ? { bgcolor: '#FFFFFF', color: '#0F52AE', '&:hover': { bgcolor: '#EEF4FD' }, flexShrink: 0 } : { flexShrink: 0 }}
+        >
+          Call Next
+        </LoadingButton>
+      </Box>
+
+      {/* Up next */}
+      <Box sx={{ px: 1, pt: 1.5, pb: 1, flexGrow: 1 }}>
+        <Stack direction="row" justifyContent="space-between" sx={{ px: 1.25, mb: 0.5 }}>
+          <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+            Up next
+          </Typography>
+          <Typography variant="caption" color="text.secondary">{waitingCount} waiting</Typography>
+        </Stack>
+        {upcoming.length === 0 && (
+          <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 2 }}>
+            No patients waiting
+          </Typography>
+        )}
+        <Stack spacing={0.25}>
+          {upcoming.map((e) => (
+            <QueueRow key={e.AppointmentID} entry={e} onStatusClick={onStatusClick} />
           ))}
         </Stack>
+      </Box>
 
-        {/* Completed (collapsed) */}
-        {doneEntries.length > 0 && (
-          <Box sx={{ mt: 1 }}>
-            <Typography variant="caption" color="text.secondary">
-              Completed / Cancelled ({doneEntries.length})
-            </Typography>
-            <Stack spacing={0.5} sx={{ mt: 0.5 }}>
+      {/* Completed (collapsed) */}
+      {doneEntries.length > 0 && (
+        <Box sx={{ borderTop: '1px solid', borderColor: 'divider' }}>
+          <ButtonBase
+            onClick={() => setShowClosed((v) => !v)}
+            sx={{ width: '100%', justifyContent: 'space-between', px: 2.25, py: 1.25, color: 'text.secondary', fontSize: 13, fontWeight: 600 }}
+          >
+            Completed / cancelled ({doneEntries.length})
+            <ExpandMoreIcon fontSize="small" sx={{ transition: 'transform 160ms', transform: showClosed ? 'rotate(180deg)' : 'none' }} />
+          </ButtonBase>
+          <Collapse in={showClosed}>
+            <Stack spacing={0.25} sx={{ px: 1, pb: 1 }}>
               {doneEntries.map((e) => (
-                <QueueCard key={e.AppointmentID} entry={e} onStatusClick={onStatusClick} />
+                <QueueRow key={e.AppointmentID} entry={e} onStatusClick={onStatusClick} />
               ))}
             </Stack>
-          </Box>
-        )}
-      </CardContent>
+          </Collapse>
+        </Box>
+      )}
     </Card>
   );
 };
@@ -479,29 +616,28 @@ const QueueManagement = () => {
       }
       ResultComponent={
         <Box p={2}>
-          {/* Global stats bar */}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2, flexWrap: 'wrap' }}>
-            <Typography variant="body2" color="text.secondary" sx={{ mr: 1 }}>
-              {queueData?.Date ?? format(new Date(), 'yyyy-MM-dd')} &nbsp;·&nbsp; {totalStats.Total} total
+          {/* Day summary */}
+          <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1.5, flexWrap: 'wrap', gap: 1 }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+              {format(queueData?.Date ? new Date(queueData.Date) : (filterDate ? new Date(filterDate) : new Date()), 'EEEE, d MMM yyyy')}
             </Typography>
-            {['Waiting', 'Called', 'InConsultation', 'Done', 'Skipped', 'Cancelled'].map((s) => (
-              <Chip
-                key={s}
-                label={`${STATUS_STYLE[s]?.label}: ${totalStats[s]}`}
-                size="small"
-                sx={{ backgroundColor: STATUS_STYLE[s]?.bg, color: STATUS_STYLE[s]?.color, fontSize: 11 }}
-              />
-            ))}
-            {totalStats.Emergency > 0 && (
-              <Chip
-                icon={<EmergencyIcon fontSize="small" />}
-                label={`Emergency: ${totalStats.Emergency}`}
-                size="small" color="error"
-              />
-            )}
-            <Typography variant="caption" color="text.secondary" sx={{ ml: 'auto' }}>
-              Auto-refreshes every 30s
-            </Typography>
+            <Stack direction="row" alignItems="center" spacing={1}>
+              <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: 'success.main', boxShadow: (t) => `0 0 0 4px ${hcAlpha(t.palette.success.main, 0.18)}` }} />
+              <Typography variant="caption" color="text.secondary">Live · refreshes every 30s</Typography>
+            </Stack>
+          </Stack>
+          <Box sx={{ display: 'grid', gap: 1.5, mb: 2.5, gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(3, minmax(0, 1fr))', lg: 'repeat(6, minmax(0, 1fr))' } }}>
+            <SummaryTile icon={<TotalIcon />} label="Total tokens" value={totalStats.Total} color="#0B2E6B" />
+            <SummaryTile icon={<WaitingIcon />} label="Waiting" value={totalStats.Waiting} color={STATUS_STYLE.Waiting.color} />
+            <SummaryTile icon={<CalledIcon />} label="Called" value={totalStats.Called} color={STATUS_STYLE.Called.color} />
+            <SummaryTile icon={<ConsultIcon />} label="In consultation" value={totalStats.InConsultation} color={STATUS_STYLE.InConsultation.color} />
+            <SummaryTile icon={<DoneIcon />} label="Done" value={totalStats.Done} color={STATUS_STYLE.Done.color} />
+            <SummaryTile
+              icon={<EmergencyIcon />}
+              label={totalStats.Skipped || totalStats.Cancelled ? `Emergency · ${totalStats.Skipped} skipped · ${totalStats.Cancelled} cancelled` : 'Emergency'}
+              value={totalStats.Emergency}
+              color="#DC3545"
+            />
           </Box>
 
           {/* Loading */}
@@ -521,7 +657,7 @@ const QueueManagement = () => {
               )}
               <Grid container spacing={2}>
                 {(queueData?.Doctors ?? []).map((doc) => (
-                  <Grid item xs={12} md={6} lg={4} key={doc.DoctorID ?? 'unassigned'}>
+                  <Grid item xs={12} md={6} xl={4} key={doc.DoctorID ?? 'unassigned'}>
                     <DoctorPanel
                       doctorData={doc}
                       statsMap={statsMap}

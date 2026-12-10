@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState, } from 'react';
 import { useTranslation } from 'react-i18next';
-import DataGrid from 'react-data-grid';
+import DataGrid from '../../components/Table/HCDataGrid';
 import SearchPageLayout from '../../components/layouts/SearchPageLayout/SearchPageLayout';
 import { getPatientSearchIPD } from '../../services/api/PatientApi';
 import { Box, IconButton, TablePagination, Tooltip, } from '@mui/material';

@@ -3,6 +3,7 @@ import {
   Stack, Typography,
 } from '@mui/material';
 import { Warning as EmergencyIcon } from '@mui/icons-material';
+import { alpha, lighten } from '@mui/material/styles';
 import { format } from 'date-fns';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getTodayQueue } from '../../services/api/QueueApi';
@@ -13,13 +14,17 @@ const SWITCH_INTERVAL = 5000; // ms between doctor switches
 const REFRESH_INTERVAL = 30000; // ms between API re-fetches
 
 const STATUS_STYLE = {
-  Waiting: { bg: '#e3f2fd', color: '#1565c0', label: 'Waiting' },
-  Called: { bg: '#fff9c4', color: '#f57f17', label: 'Called' },
-  InConsultation: { bg: '#e8f5e9', color: '#2e7d32', label: 'In Consultation' },
-  Done: { bg: '#eeeeee', color: '#757575', label: 'Done' },
-  Skipped: { bg: '#fce4ec', color: '#880e4f', label: 'Skipped' },
-  Cancelled: { bg: '#ffebee', color: '#b71c1c', label: 'Cancelled' },
+  Waiting: { color: '#D98A0B', label: 'Waiting' },
+  Called: { color: '#1EA0E6', label: 'Called' },
+  InConsultation: { color: '#1E9A55', label: 'In Consultation' },
+  Done: { color: '#7A8394', label: 'Done' },
+  Skipped: { color: '#7C5CC4', label: 'Skipped' },
+  Cancelled: { color: '#DC3545', label: 'Cancelled' },
 };
+
+// Readable status colour for the current theme (lighter on dark backgrounds).
+const tone = (color) => (t) => (t.palette.mode === 'dark' ? lighten(color, 0.3) : color);
+const BRAND_GRADIENT = 'linear-gradient(120deg, #0B2E6B 0%, #0F52AE 55%, #1478B8 85%, #1E9A55 120%)';
 
 function maskMobile(mobile) {
   if (!mobile) return '';
@@ -41,11 +46,13 @@ const TokenCard = ({ entry }) => {
     <Box
       sx={{
         border: '1px solid',
-        borderColor: s.color,
+        borderColor: alpha(s.color, 0.35),
         borderLeft: `6px solid ${s.color}`,
         borderRadius: 2,
         p: 1.5,
-        backgroundColor: s.bg,
+        bgcolor: 'background.paper',
+        backgroundImage: `linear-gradient(${alpha(s.color, 0.1)}, ${alpha(s.color, 0.1)})`,
+        color: 'text.primary',
         opacity: isActive ? 1 : 0.45,
         display: 'flex',
         alignItems: 'center',
@@ -56,7 +63,7 @@ const TokenCard = ({ entry }) => {
       <Typography
         variant="h4"
         fontWeight="bold"
-        sx={{ color: s.color, minWidth: 56, textAlign: 'center', lineHeight: 1 }}
+        sx={{ color: tone(s.color), minWidth: 56, textAlign: 'center', lineHeight: 1 }}
       >
         {entry.QueueNumber}
       </Typography>
@@ -86,18 +93,23 @@ const TokenCard = ({ entry }) => {
         )}
       </Box>
 
-      {/* Status chip */}
-      <Chip
-        label={s.label}
-        size="small"
+      {/* Status pill */}
+      <Box
+        component="span"
         sx={{
-          backgroundColor: s.color,
-          color: '#fff',
+          px: 1.5,
+          py: 0.5,
+          borderRadius: '999px',
+          bgcolor: s.color,
+          color: '#FFFFFF',
           fontWeight: 700,
-          fontSize: 12,
+          fontSize: 13,
+          whiteSpace: 'nowrap',
           flexShrink: 0,
         }}
-      />
+      >
+        {s.label}
+      </Box>
     </Box>
   );
 };
@@ -115,7 +127,7 @@ const DoctorPanel = ({ doctorData, totalDoctors, currentIndex }) => {
       {/* Doctor header */}
       <Box
         sx={{
-          background: 'linear-gradient(135deg, #1565c0 0%, #0d47a1 100%)',
+          background: BRAND_GRADIENT,
           color: '#fff',
           px: 4,
           py: 2,
@@ -168,8 +180,9 @@ const DoctorPanel = ({ doctorData, totalDoctors, currentIndex }) => {
           gap: 2,
           px: 4,
           py: 1,
-          backgroundColor: '#f5f5f5',
-          borderBottom: '1px solid #e0e0e0',
+          bgcolor: 'background.paper',
+          borderBottom: '1px solid',
+          borderColor: 'divider',
           flexShrink: 0,
         }}
       >
@@ -181,7 +194,7 @@ const DoctorPanel = ({ doctorData, totalDoctors, currentIndex }) => {
               key={status}
               label={`${style.label}: ${count}`}
               size="small"
-              sx={{ backgroundColor: style.bg, color: style.color, fontWeight: 600 }}
+              sx={{ backgroundColor: alpha(style.color, 0.14), color: tone(style.color), fontWeight: 600 }}
             />
           );
         })}
@@ -223,7 +236,7 @@ const DoctorPanel = ({ doctorData, totalDoctors, currentIndex }) => {
       </Box>
 
       {/* Auto-switch progress bar */}
-      <Box sx={{ height: 4, backgroundColor: '#e0e0e0', flexShrink: 0 }}>
+      <Box sx={{ height: 4, bgcolor: 'action.hover', flexShrink: 0 }}>
         <AutoSwitchBar key={`${doctorData.DoctorID}-progress`} duration={SWITCH_INTERVAL} />
       </Box>
     </Box>
@@ -252,7 +265,7 @@ const AutoSwitchBar = ({ duration }) => {
       sx={{
         height: '100%',
         width: `${width}%`,
-        backgroundColor: '#1565c0',
+        backgroundColor: '#1E9A55',
         transition: 'none',
       }}
     />
@@ -261,7 +274,8 @@ const AutoSwitchBar = ({ duration }) => {
 
 // ─── Main Display Board ───────────────────────────────────────────────────────
 
-const QueueDisplayBoard = () => {
+// fullScreen: standalone TV view (no sidebar). Otherwise it fills the MainLayout content area.
+const QueueDisplayBoard = ({ fullScreen = false }) => {
   const [doctors, setDoctors] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -320,10 +334,11 @@ const QueueDisplayBoard = () => {
   return (
     <Box
       sx={{
-        height: '100vh',
+        height: fullScreen ? '100vh' : '100%',
         display: 'flex',
         flexDirection: 'column',
-        backgroundColor: '#fafafa',
+        bgcolor: 'background.default',
+        color: 'text.primary',
         overflow: 'hidden',
       }}
     >
@@ -335,7 +350,7 @@ const QueueDisplayBoard = () => {
           justifyContent: 'space-between',
           px: 3,
           py: 1,
-          backgroundColor: '#0d47a1',
+          background: BRAND_GRADIENT,
           color: '#fff',
           flexShrink: 0,
         }}
@@ -386,7 +401,7 @@ const QueueDisplayBoard = () => {
             justifyContent: 'center',
             gap: 1,
             py: 1,
-            backgroundColor: '#0d47a1',
+            background: BRAND_GRADIENT,
             flexShrink: 0,
           }}
         >

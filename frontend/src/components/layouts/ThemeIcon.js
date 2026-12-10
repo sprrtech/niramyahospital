@@ -1,58 +1,30 @@
+import { IconButton, Tooltip } from '@mui/material';
+import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
+import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
 import { THEMES } from '../../utils/constants';
 import useSettings from '../../hooks/useSettings';
-import { useEffect, useState } from 'react';
-import { Box } from '@mui/system';
-import ThemeSwitch from '../ui/ThemeSwitch';
-// import { ThemeSwitch } from "../ui/ThemeSwitch";
-const getValues = (settings) => ({
-  compact: settings.compact,
-  direction: settings.direction,
-  responsiveFontSizes: settings.responsiveFontSizes,
-  roundedCorners: settings.roundedCorners,
-  theme: settings.theme,
-});
 
+// Light / dark toggle. Saves through the same settings store as before.
 const ThemeIcon = () => {
   const { settings, saveSettings } = useSettings();
-  const [selectedTheme, setSelectedTheme] = useState(settings.theme || THEMES.LIGHT);
-  const [values, setValues] = useState(getValues(settings));
+  const isDark = settings.theme === THEMES.DARK || settings.theme === THEMES.NATURE;
 
-  const isChecked = selectedTheme === THEMES.DARK;
-
-  useEffect(() => {
-    setValues(getValues(settings));
-  }, [settings]);
-
-  const handleSwitch = () => {
-    const newTheme = selectedTheme === THEMES.LIGHT ? THEMES.DARK : THEMES.LIGHT;
-
-    setSelectedTheme(newTheme);
-
-    const newValues = {
-      ...values,
-      theme: newTheme,
-    };
-
-    setValues(newValues);
-    saveSettings(newValues);
+  const handleToggle = () => {
+    saveSettings({
+      compact: settings.compact,
+      direction: settings.direction,
+      responsiveFontSizes: settings.responsiveFontSizes,
+      roundedCorners: settings.roundedCorners,
+      theme: isDark ? THEMES.LIGHT : THEMES.DARK,
+    });
   };
 
   return (
-    <Box
-      sx={{
-        alignItems: 'center',
-        display: 'flex',
-      }}
-    >
-      <ThemeSwitch checked={isChecked} onChange={handleSwitch} />
-      {/* <IconButton onClick={handleSwitch}>
-        {selectedTheme === "LIGHT" ? (
-          <Brightness3Icon fontSize="small" />
-        ) : (
-          <WbSunnyIcon fontSize="small" />
-        )}
-      </IconButton> */}
-    </Box>
+    <Tooltip title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>
+      <IconButton onClick={handleToggle} aria-label="Toggle light and dark theme" sx={{ color: 'text.secondary' }}>
+        {isDark ? <LightModeOutlinedIcon fontSize="small" /> : <DarkModeOutlinedIcon fontSize="small" />}
+      </IconButton>
+    </Tooltip>
   );
 };
 

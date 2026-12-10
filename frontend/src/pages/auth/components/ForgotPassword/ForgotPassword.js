@@ -10,40 +10,13 @@ import {
 } from '@mui/material';
 import * as Yup from 'yup';
 import { Formik } from 'formik';
-import { alpha, styled } from '@mui/material/styles';
 import { LoadingButton } from '@mui/lab';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import useMounted from '../../../../hooks/useMounted';
 import AuthApi from '../../../../services/api/AuthApi';
 
-const textColor = alpha('#f4f5f7', 0.8);
-const CustomTextField = styled(TextField)({
-  '& input': {
-    color: textColor,
-  },
-  '& label.Mui-focused': {
-    color: textColor,
-  },
-  '& .MuiInput-underline:after': {
-    borderBottomColor: '#000000',
-  },
-  '& .MuiOutlinedInput-root': {
-    '& fieldset': {
-      borderColor: textColor,
-    },
-
-    // "& fieldset.Mui-error": {
-    //   borderColor: "#CF6679!important",
-    // },
-    '&:hover fieldset': {
-      borderColor: '#000000',
-    },
-    '&.Mui-focused fieldset': {
-      borderColor: textColor,
-    },
-  },
-});
+const CustomTextField = (props) => <TextField size="medium" {...props} />;
 
 const ForgotPassword = (props) => {
   const smUp = useMediaQuery((theme) => theme.breakpoints.up('sm'));
@@ -79,47 +52,24 @@ const ForgotPassword = (props) => {
   return (
     <Box
       sx={{
-        background: "url('/static/images/bg-login-2.jpg')",
-        backgroundPosition: 'center bottom',
-        backgroundAttachment: 'fixed',
-        backgroundRepeat: 'no-repeat',
-        backgroundSize: 'cover',
         display: 'flex',
-        flexDirection: { flexDirection },
+        flexDirection,
+        alignItems: 'center',
+        justifyContent: 'center',
         minHeight: '100vh',
+        px: 2,
+        bgcolor: 'background.default',
       }}
     >
-      {smUp && <Box sx={{ flexGrow: 1 }} />}
-
-      <Box
-        sx={{
-          // marginTop: 15,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'flex-end',
-          alignItems: 'center',
-        }}
-      >
-        <Container
-          maxWidth="xs"
-          sx={{ minHeight: minHeightForm, mr: 10, mb: 10, mt: 15 }}
-        >
-          <Card
-            sx={{
-              backdropFilter: 'blur(10px)',
-              backgroundColor: 'rgba(21, 21, 21, .6)',
-            }}
-          >
-            <CardContent
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                p: 4,
-              }}
-            >
-              <Typography variant="h6" sx={{ color: textColor }}>
-                {t('Label_ForgotPassword')}
-              </Typography>
+      <Container maxWidth="xs" sx={{ minHeight: smUp ? 0 : minHeightForm, display: 'flex', alignItems: 'center' }}>
+        <Card sx={{ width: '100%', animation: 'hcFadeUp 320ms cubic-bezier(0.2, 0, 0, 1)' }}>
+          <CardContent sx={{ display: 'flex', flexDirection: 'column', p: { xs: 3, sm: 4 } }}>
+            <Typography component="h1" sx={{ fontSize: '1.375rem', fontWeight: 650, letterSpacing: '-0.02em' }}>
+              {t('Label_ForgotPassword')}
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+              Enter your username and we’ll send you reset instructions.
+            </Typography>
               <Box
                 sx={{
                   flexGrow: 1,
@@ -170,11 +120,12 @@ const ForgotPassword = (props) => {
                             variant="outlined"
                           />
                         </Grid>
-                        <Grid item xs={8}>
-                          <Box sx={{ mt: 2 }}>
+                        <Grid item xs={12}>
+                          <Box sx={{ mt: 1 }}>
                             <LoadingButton
                               color="primary"
-                              size="small"
+                              size="large"
+                              fullWidth
                               variant="contained"
                               type="submit"
                               loading={isSubmitting}
@@ -188,14 +139,9 @@ const ForgotPassword = (props) => {
                   )}
                 </Formik>
               </Box>
-            </CardContent>
-          </Card>
-        </Container>
-
-        {/* {lgUp && <Box sx={{ flexGrow: 1 }} />} */}
-      </Box>
-
-      <Box sx={{ flexGrow: 2 }} />
+          </CardContent>
+        </Card>
+      </Container>
     </Box>
   );
 };

@@ -1,59 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { styled } from '@mui/material/styles';
+import { Box } from '@mui/material';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import Sidebar from './Navigation/Sidebar';
 import Navbar from './Navigation/NavBar';
 
-const LayoutRoot = styled('div')(({ theme }) => {
-  const svgPath = theme.palette.mode === 'dark' ? '/static/images/wave_d.svg' : '/static/images/wave.svg';
-  return {
-    backgroundColor: theme.palette.background.default,
-    display: 'flex',
-    height: '100%',
-    overflow: 'hidden',
-    width: '100%',
-    background: `url('${svgPath}') no-repeat bottom`,
-    backgroundSize: '100% auto'
-  };
-});
+const SIDEBAR_PREF_KEY = 'hc.sidebarExpanded';
 
-const LayoutWrapper = styled('div')(() => ({
-  display: 'flex',
-  flex: '1 1 auto',
-  overflow: 'hidden',
-  paddingTop: '64px',
-  // [theme.breakpoints.up("lg")]: {
-  //   paddingLeft: "280px",
-  // },
-}));
-
-const LayoutContainer = styled('div')({
-  display: 'flex',
-  flex: '1 1 auto',
-  overflow: 'hidden',
-  height: '100%',
-  flexDirection: 'column'
-});
-
-const LayoutContent = styled('div')({
-  flex: '1 1 auto',
-  height: '100%',
-  overflow: 'auto',
-  position: 'relative',
-  WebkitOverflowScrolling: 'touch',
-  // paddingBottom: '48px',
-});
+const readSidebarPref = () => {
+  try {
+    const v = window.localStorage.getItem(SIDEBAR_PREF_KEY);
+    return v === null ? true : v === '1';
+  } catch {
+    return true;
+  }
+};
 
 const MainLayout = () => {
   const location = useLocation();
   const lgUp = useMediaQuery((theme) => theme.breakpoints.up('lg'));
-  const [isSidebarOpen, setIsSidebarOpen] = useState(lgUp);
+  // Desktop: expanded / collapsed rail (remembered). Mobile: overlay drawer.
+  const [isSidebarOpen, setIsSidebarOpen] = useState(lgUp ? readSidebarPref() : false);
   const layoutContentRef = useRef(null);
 
-  // Open by default on desktop, closed on mobile/tablet (overlay drawer).
   useEffect(() => {
-    setIsSidebarOpen(lgUp);
+    setIsSidebarOpen(lgUp ? readSidebarPref() : false);
   }, [lgUp]);
 
   useEffect(() => {
@@ -63,24 +34,48 @@ const MainLayout = () => {
   }, [location.pathname]);
 
   const toggleSideBarHandler = () => {
-    setIsSidebarOpen((prepValue) => !prepValue);
+    setIsSidebarOpen((prev) => {
+      const next = !prev;
+      if (lgUp) {
+        try { window.localStorage.setItem(SIDEBAR_PREF_KEY, next ? '1' : '0'); } catch { /* ignore */ }
+      }
+      return next;
+    });
   };
 
   return (
-    <LayoutRoot>
-      <Navbar onSidebarMobileOpen={toggleSideBarHandler} open={isSidebarOpen} />
-      <Sidebar onSidebarClose={() => setIsSidebarOpen(false)} isSidebarOpen={isSidebarOpen} />
+    <Box
+      sx={{
+        display: 'flex',
+        height: '100%',
+        width: '100%',
+        overflow: 'hidden',
+        bgcolor: 'background.default',
+      }}
+    >
+      <Sidebar
+        onSidebarClose={() => setIsSidebarOpen(false)}
+        onToggleCollapse={toggleSideBarHandler}
+        isSidebarOpen={isSidebarOpen}
+      />
 
-      {/* sx={{ paddingLeft: paddingLeft }} */}
-
-      <LayoutWrapper>
-        <LayoutContainer>
-          <LayoutContent ref={layoutContentRef}>
-            <Outlet />
-          </LayoutContent>
-        </LayoutContainer>
-      </LayoutWrapper>
-    </LayoutRoot>
+      <Box sx={{ display: 'flex', flexDirection: 'column', flex: '1 1 auto', minWidth: 0, height: '100%' }}>
+        <Navbar onSidebarMobileOpen={toggleSideBarHandler} open={isSidebarOpen} />
+        <Box
+          component="main"
+          ref={layoutContentRef}
+          sx={{
+            flex: '1 1 auto',
+            minHeight: 0,
+            overflow: 'auto',
+            position: 'relative',
+            WebkitOverflowScrolling: 'touch',
+          }}
+        >
+          <Outlet />
+        </Box>
+      </Box>
+    </Box>
   );
 };
 

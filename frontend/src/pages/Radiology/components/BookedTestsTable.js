@@ -1,7 +1,7 @@
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle,
   IconButton, Stack, TablePagination, TextField, Typography } from '@mui/material';
 import React, { useState } from 'react';
-import DataGrid from 'react-data-grid';
+import DataGrid from '../../../components/Table/HCDataGrid';
 import { format } from 'date-fns';
 import { defaultPageOptions } from '../../../utils/constants/DefaultSettings';
 import GridSearchSkeleton from '../../../components/GridSearchSkeleton/GridSearchSkeleton';

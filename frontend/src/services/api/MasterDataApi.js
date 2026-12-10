@@ -16,6 +16,20 @@ export const getDashboardData = async (abortController) => {
   }
 };
 
+// Monthly OPD / IPD / revenue, gender split, top departments, emergency count.
+// year: number to show Jan–Dec of that year; omit for the last 13 months.
+export const getDashboardCharts = async (year, abortController) => {
+  try {
+    const response = await axiosInstance.get('/masterdata/dashboard/charts', {
+      params: year ? { year } : {},
+      signal: abortController?.signal
+    });
+    return response.data;
+  } catch (e) {
+    throw new Error('Error getDashboardCharts');
+  }
+};
+
 export const getLinkTableData = async (payload, abortController) => {
   const { Source,
     SourceID,

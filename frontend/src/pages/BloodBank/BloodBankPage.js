@@ -28,7 +28,7 @@ import {
   getBloodStockSummary, getBloodAssignmentSummary, getPatientBloodHistory,
 } from '../../services/api/BloodBankApi';
 import { BLOOD_GROUP_OPTIONS } from '../../utils/constants/FormOptions.Constants';
-import DataGrid from 'react-data-grid';
+import DataGrid from '../../components/Table/HCDataGrid';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -66,7 +66,7 @@ const AvailabilityBoard = ({ data, onRefresh, isLoading }) => (
           <Grid item xs={6} sm={3} key={item.BloodGroup}>
             <Card
               variant="outlined"
-              sx={{ backgroundColor: BG_COLORS[item.BloodGroup] ?? '#f5f5f5', textAlign: 'center', py: 1 }}
+              sx={{ backgroundColor: BG_COLORS[item.BloodGroup] ?? '#f5f5f5', color: '#0D1421', textAlign: 'center', py: 1.5, '& .MuiTypography-caption': { color: 'rgba(13,20,33,0.6)' } }}
             >
               <Typography variant="h5" fontWeight="bold">{item.BloodGroup}</Typography>
               <Typography variant="h4" fontWeight="bold">{item.AvailableUnits ?? 0}</Typography>
@@ -356,7 +356,7 @@ const AssignModal = ({ open, onClose, editRow, onSuccess }) => {
             <Grid item xs={12}>
               <PatientSearchRow onFound={(p) => { setPatient(p); setErrors((prev) => ({ ...prev, patient: '' })); }} />
               {patient && (
-                <Box sx={{ mt: 1, p: 1, borderRadius: 1, backgroundColor: '#e3f2fd' }}>
+                <Box sx={{ mt: 1, p: 1, borderRadius: 1, backgroundColor: 'action.selected' }}>
                   <Typography variant="body2" fontWeight="bold">{patient.Name}</Typography>
                   <Typography variant="caption" color="text.secondary">
                     {patient.PatientID} · {patient.Mobile} · {patient.BloodGroup ?? 'Blood group not set'}
@@ -737,7 +737,7 @@ const SummaryTab = () => {
       {/* Summary table */}
       <Table size="small" sx={{ mb: 3 }}>
         <TableHead>
-          <TableRow sx={{ backgroundColor: '#f5f5f5' }}>
+          <TableRow sx={{ backgroundColor: 'background.subtle' }}>
             <TableCell sx={{ fontWeight: 'bold' }}>Blood Group</TableCell>
             <TableCell align="right" sx={{ fontWeight: 'bold' }}>Total Added</TableCell>
             <TableCell align="right" sx={{ fontWeight: 'bold' }}>Total Assigned</TableCell>
@@ -782,7 +782,7 @@ const SummaryTab = () => {
       </Stack>
       {patientHistory && (
         <Box>
-          <Box sx={{ p: 1.5, mb: 1, borderRadius: 1, backgroundColor: '#e3f2fd' }}>
+          <Box sx={{ p: 1.5, mb: 1, borderRadius: 1, backgroundColor: 'action.selected' }}>
             <Typography variant="subtitle2" fontWeight="bold">{patientHistory.patient?.Name}</Typography>
             <Typography variant="caption" color="text.secondary">
               {patientHistory.patient?.PatientID} · {patientHistory.patient?.Mobile} · Blood Group: {patientHistory.patient?.BloodGroup ?? 'N/A'}
@@ -793,7 +793,7 @@ const SummaryTab = () => {
           </Box>
           <Table size="small">
             <TableHead>
-              <TableRow sx={{ backgroundColor: '#f5f5f5' }}>
+              <TableRow sx={{ backgroundColor: 'background.subtle' }}>
                 <TableCell sx={{ fontWeight: 'bold' }}>Blood Group</TableCell>
                 <TableCell align="right" sx={{ fontWeight: 'bold' }}>Units</TableCell>
                 <TableCell sx={{ fontWeight: 'bold' }}>Assigned On</TableCell>

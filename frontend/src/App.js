@@ -11,7 +11,7 @@ import RTL from './components/ui/RTL';
 
 import './i18n/i18n';
 // import useScrollReset from './hooks/useScrollReset';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useDispatch } from 'react-redux';
 import { initialize } from './store/actions/authActions';
 import { GlobalModal } from './components/GlobalDialog/GlobalDialog';
@@ -24,17 +24,24 @@ function App() {
   const dispatch = useDispatch();
 
   const { settings } = useSettings();
-  const theme = createCustomTheme({
+  const theme = useMemo(() => createCustomTheme({
     direction: settings.direction,
     responsiveFontSizes: settings.responsiveFontSizes,
     roundedCorners: settings.roundedCorners,
     theme: settings.theme,
-  });
+  }), [settings.direction, settings.responsiveFontSizes, settings.roundedCorners, settings.theme]);
 
-  // New browser router that supports Data APIs
-  const router = createBrowserRouter(routes, {
+  // New browser router that supports Data APIs. Created once, so switching
+  // theme does not remount the current page (and lose unsaved form input).
+  const router = useMemo(() => createBrowserRouter(routes, {
     future: { v7_startTransition: true },
-  });
+  }), []);
+
+  // Lets plain CSS (e.g. data grids) follow light / dark mode.
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme.palette.mode);
+    document.documentElement.style.colorScheme = theme.palette.mode;
+  }, [theme.palette.mode]);
 
   // useScrollReset();
 
@@ -52,7 +59,20 @@ function App() {
     <ThemeProvider theme={theme}>
       <RTL direction={settings.direction}>
         <CssBaseline />
-        <Toaster position="top-center" />
+        <Toaster
+          position="top-center"
+          toastOptions={{
+            style: {
+              fontFamily: theme.typography.fontFamily,
+              fontSize: '0.875rem',
+              borderRadius: 10,
+              border: `1px solid ${theme.palette.divider}`,
+              background: theme.palette.background.paper,
+              color: theme.palette.text.primary,
+              boxShadow: theme.tokens.shadowLg,
+            },
+          }}
+        />
         {/* <SettingsDrawer /> */}
         <GlobalModal>
           <RouterProvider router={router} />

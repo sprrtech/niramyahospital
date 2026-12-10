@@ -1,7 +1,7 @@
 import { Helmet } from 'react-helmet-async';
-import { Box, Container } from '@mui/material';
-import useSettings from '../../../hooks/useSettings';
+import { Box } from '@mui/material';
 import DetailPageHeader from '../../DetailPageHeader/DetailPageHeader';
+import { PageContainer } from '../../ui/PageHeader';
 
 const DetailPageLayout = ({
   title = '',
@@ -11,34 +11,23 @@ const DetailPageLayout = ({
   ActionCommandComponent,
   dataObject,
   headerStyle
-}) => {
-  const { settings } = useSettings();
+}) => (
+  <>
+    <Helmet>
+      <title>{title ? `${title} · HospitalCare` : 'HospitalCare'}</title>
+    </Helmet>
 
-  return (
-    <>
-      <Helmet>
-        <title>{title}</title>
-      </Helmet>
-
-      <Box
-        sx={{
-          minHeight: '100%',
-          pb: 4,
-        }}
-      >
-        <Container maxWidth={settings.compact ? 'xl' : false}>
-          <DetailPageHeader
-            title={headerText}
-            breadcrumbsLinks={breadcrumbsLinks}
-            actionButtons={ActionCommandComponent}
-            dataObject={dataObject}
-            headerStyle={headerStyle}
-          />
-          {BodyComponent && <Box mt={3}>{BodyComponent}</Box>}
-        </Container>
-      </Box>
-    </>
-  );
-};
+    <PageContainer>
+      <DetailPageHeader
+        title={headerText}
+        breadcrumbsLinks={breadcrumbsLinks}
+        actionButtons={ActionCommandComponent}
+        dataObject={dataObject}
+        headerStyle={headerStyle}
+      />
+      {BodyComponent && <Box mt={3}>{BodyComponent}</Box>}
+    </PageContainer>
+  </>
+);
 
 export default DetailPageLayout;

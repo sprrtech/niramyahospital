@@ -1,188 +1,120 @@
-import { matchPath } from 'react-router-dom';
-import { Button, List, ListSubheader, Typography, useTheme } from '@mui/material';
-import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
-import ChevronDownIcon from '../../../asset/icons/ChevronDown';
-import ChevronRightIcon from '../../../asset/icons/ChevronRight';
-import NavItem from './NavItem';
 import { useState } from 'react';
-import IF from '../../ui/IF';
+import { matchPath } from 'react-router-dom';
+import { Box, ButtonBase, Collapse, Divider, List } from '@mui/material';
+import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded';
+import NavItem from './NavItem';
+import { motion } from '../../../theme/tokens';
+
+const matches = (path, pathname) => (path ? !!matchPath({ path, end: false }, pathname) : false);
+
+// When sibling paths overlap (e.g. /queue and /queue/display) only the most
+// specific match is highlighted.
+const bestMatchPath = (items, pathname) => {
+  let best = null;
+  items.forEach((item) => {
+    if (!item.children && matches(item.path, pathname)) {
+      if (!best || item.path.length > best.length) best = item.path;
+    }
+  });
+  return best;
+};
 
 const renderNavItems = ({ depth = 0, items, pathname, onNavigate, collapsed }) => {
-  let listSxProps = {};
-
-  if (Array.isArray(items) && items.length > 0) {
-    if (items.some((x) => Array.isArray(x.children) && x.children.length > 0)) {
-      listSxProps = {
-        '&::before': {
-          content: '""',
-          display: 'block',
-          position: 'absolute',
-          top: '49px',
-          left: '21px',
-          bottom: 0,
-          borderLeft: '1px solid',
-          borderLeftColor: 'primary.main',
-          filter: 'brightness(50%)',
-        },
-      };
-    }
-  }
+  const activePath = bestMatchPath(items, pathname);
 
   return (
-    <List sx={listSxProps} disablePadding>
-      {items
-        .reduce(
-          // eslint-disable-next-line no-use-before-define
-          (acc, item) => reduceChildRoutes({
-            acc,
-            item,
-            pathname,
-            depth,
-            onNavigate,
-            collapsed
-          }),
-          []
-        )}
+    <List disablePadding>
+      {items.map((item) => {
+        const key = `${item.title}-${depth}`;
+
+        if (item.children) {
+          const partialMatch = matches(item.path, pathname);
+          return (
+            <NavItem
+              active={partialMatch}
+              depth={depth}
+              icon={item.icon}
+              info={item.info}
+              key={key}
+              open={partialMatch}
+              path={item.path}
+              title={item.title}
+              collapsed={collapsed}
+            >
+              {renderNavItems({
+                depth: depth + 1,
+                items: item.children,
+                pathname,
+                onNavigate,
+                collapsed,
+              })}
+            </NavItem>
+          );
+        }
+
+        return (
+          <NavItem
+            active={!!item.path && item.path === activePath}
+            depth={depth}
+            icon={item.icon}
+            info={item.info}
+            key={key}
+            path={item.path}
+            title={item.title}
+            onNavigate={onNavigate}
+            collapsed={collapsed}
+          />
+        );
+      })}
     </List>
   );
 };
 
-const reduceChildRoutes = ({ acc, pathname, item, depth, onNavigate, collapsed }) => {
-  const key = `${item.title}-${depth}`;
-  const exactMatch = item.path
-    ? !!matchPath(
-      {
-        path: item.path,
-        end: false,
-      },
-      pathname
-    )
-    : false;
-
-  if (item.children) {
-    const partialMatch = item.path
-      ? !!matchPath(
-        {
-          path: item.path,
-          end: false,
-        },
-        pathname
-      )
-      : false;
-
-    acc.push(
-      <NavItem
-        active={partialMatch}
-        depth={depth}
-        icon={item.icon}
-        info={item.info}
-        key={key}
-        open={partialMatch}
-        path={item.path}
-        title={item.title}
-        collapsed={collapsed}
-      >
-        {renderNavItems({
-          depth: depth + 1,
-          items: item.children,
-          pathname,
-          onNavigate,
-        })}
-      </NavItem>
-    );
-  } else {
-    acc.push(
-      <NavItem
-        active={exactMatch}
-        depth={depth}
-        icon={item.icon}
-        info={item.info}
-        key={key}
-        path={item.path}
-        title={item.title}
-        onNavigate={onNavigate}
-        collapsed={collapsed}
-      />
-    );
-  }
-
-  return acc;
-};
-
 const NavSection = (props) => {
-  const { items, pathname, title, onNavigate, collapsed, icon } = props;
+  const { items, pathname, title, onNavigate, collapsed, forceExpanded } = props;
   const [isExpanded, setIsExpanded] = useState(true);
+  const expanded = forceExpanded || isExpanded;
 
-  const theme = useTheme();
+  if (!items || items.length === 0) return null;
 
   return (
-    <List
-      subheader={
-        <ListSubheader
-          disableGutters
-          disableSticky
+    <Box component="nav" aria-label={title} sx={{ mb: 1.5 }}>
+      {collapsed ? (
+        <Divider sx={{ mx: 1.5, mb: 1, mt: 0.5 }} />
+      ) : (
+        <ButtonBase
+          onClick={() => setIsExpanded((prev) => !prev)}
+          aria-expanded={expanded}
           sx={{
-            color: theme.palette.text.secondary,
-            fontSize: '0.7rem',
-            letterSpacing: '0.06em',
-            lineHeight: 2.2,
-            fontWeight: 700,
-            textTransform: 'uppercase',
+            width: '100%',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            cursor: 'pointer',
-            borderRadius: '8px',
-            px: 0.5,
-            mt: 0.5,
-            '&:hover': {
-              backgroundColor: theme.palette.mode === 'light' ? 'rgba(21, 64, 110, 0.05)' : 'rgba(255, 255, 255, 0.05)',
-            },
+            px: 1.25,
+            py: 0.75,
+            mb: 0.25,
+            borderRadius: 1,
+            color: 'text.tertiary',
+            fontFamily: 'inherit',
+            fontSize: '0.6875rem',
+            fontWeight: 600,
+            letterSpacing: '0.07em',
+            textTransform: 'uppercase',
+            '& .section-chevron': { opacity: 0, transition: `opacity ${motion.fast}, transform ${motion.base} ${motion.ease}` },
+            '&:hover': { color: 'text.secondary', '& .section-chevron': { opacity: 1 } },
           }}
-          onClick={() => setIsExpanded(!isExpanded)}
         >
-          <IF condition={collapsed}>
-            <Button
-              endIcon={
-            !isExpanded ? <ChevronRightIcon fontSize="small" /> : <ChevronDownIcon fontSize="small" />
-          }
-              startIcon={icon}
-              sx={{
-                color: `${theme.palette.text.primary}`,
-                fontWeight: 'large',
-                justifyContent: 'flex-start',
-                textAlign: 'left',
-                textTransform: 'none',
-                width: `${collapsed ? '0px' : '100%'}`,
-                '& svg': {
-                  color: 'action.active',
-                },
-              }}
-              variant="text"
-            />
-          </IF>
-          <Typography sx={{ pl: 1, py: 0.8 }} color="textPrimary" variant="h6">
-            {!collapsed && <b>{title}</b>}
-          </Typography>
-
-          {!collapsed && <ArrowForwardIosIcon
-            sx={{
-              transform: isExpanded ? 'rotate(90deg)' : '',
-              fontSize: '16px'
-            }}
-          />}
-        </ListSubheader>
-      }
-      // {...other}
-    >
-      {isExpanded && renderNavItems({
-        items,
-        pathname,
-        onNavigate,
-        collapsed,
-        isExpanded
-      })}
-    </List>
+          <span>{title}</span>
+          <KeyboardArrowDownRoundedIcon
+            className="section-chevron"
+            sx={{ fontSize: 16, transform: expanded ? 'none' : 'rotate(-90deg)', opacity: expanded ? 0 : '1 !important' }}
+          />
+        </ButtonBase>
+      )}
+      <Collapse in={collapsed ? true : expanded} timeout={180}>
+        {renderNavItems({ items, pathname, onNavigate, collapsed })}
+      </Collapse>
+    </Box>
   );
 };
 

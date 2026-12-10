@@ -3,7 +3,7 @@ import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconBut
 import { getAuditRecordByRecordID } from '../../../services/api/MasterDataApi';
 import { useCallback, useEffect, useState } from 'react';
 import { format } from 'date-fns';
-import ReactDataGrid from 'react-data-grid';
+import ReactDataGrid from '../../../components/Table/HCDataGrid';
 
 const rowKeyGetter = (row) => row.AuditID;
 

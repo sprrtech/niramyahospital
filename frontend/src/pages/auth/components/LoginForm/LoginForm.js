@@ -2,45 +2,18 @@ import { useState } from 'react';
 import * as Yup from 'yup';
 import { Formik } from 'formik';
 import { Box, Button, CircularProgress, FormHelperText, IconButton, InputAdornment, TextField } from '@mui/material';
-import LoginIcon from '@mui/icons-material/Login';
+import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
+import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
+import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 
-import { alpha, styled } from '@mui/material/styles';
 import { useDispatch } from 'react-redux';
 import { login } from '../../../../store/actions/authActions';
 import toast from 'react-hot-toast';
 
-const textColor = '#1D1D1B';
-const CustomTextField = styled(TextField)({
-  '& input': {
-    color: textColor,
-  },
-  '& label.Mui-focused': {
-    color: textColor,
-  },
-  // "& label.Mui-error": {
-  //   color: "#CF6679",
-  // },
-  '& .MuiInput-underline:after': {
-    borderBottomColor: textColor,
-  },
-  '& .MuiOutlinedInput-root': {
-    '& fieldset': {
-      borderColor: textColor,
-    },
-
-    // "& fieldset.Mui-error": {
-    //   borderColor: "#CF6679!important",
-    // },
-    '&:hover fieldset': {
-      borderColor: '#0099ff',
-    },
-    '&.Mui-focused fieldset': {
-      borderColor: textColor,
-    },
-  },
-});
+// Plain themed field: works in light and dark mode.
+const CustomTextField = (props) => <TextField size="medium" {...props} />;
 
 const LoginForm = (props) => {
   const dispatch = useDispatch();
@@ -94,7 +67,15 @@ const LoginForm = (props) => {
             onChange={handleChange}
             type="username"
             value={values.username}
-            variant="standard"
+            variant="outlined"
+            placeholder="Enter your username"
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <PersonOutlineRoundedIcon fontSize="small" sx={{ color: 'text.tertiary' }} />
+                </InputAdornment>
+              ),
+            }}
           />
 
           <CustomTextField
@@ -109,8 +90,14 @@ const LoginForm = (props) => {
             onChange={handleChange}
             type={showPassword ? 'text' : 'password'}
             value={values.password}
-            variant="standard"
+            variant="outlined"
+            placeholder="Enter your password"
             InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <LockOutlinedIcon fontSize="small" sx={{ color: 'text.tertiary' }} />
+                </InputAdornment>
+              ),
               endAdornment: (
                 <InputAdornment position="end">
                   <IconButton
@@ -119,7 +106,7 @@ const LoginForm = (props) => {
                     onMouseDown={(e) => e.preventDefault()}
                     edge="end"
                   >
-                    {showPassword ? <VisibilityOff /> : <Visibility />}
+                    {showPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
                   </IconButton>
                 </InputAdornment>
               ),
@@ -137,25 +124,24 @@ const LoginForm = (props) => {
               size="large"
               type="submit"
               variant="contained"
-              startIcon={
+              endIcon={
                 isSubmitting ? (
-                  <CircularProgress size={20} color="inherit" />
+                  <CircularProgress size={18} color="inherit" />
                 ) : (
-                  <LoginIcon />
+                  <ArrowForwardRoundedIcon />
                 )
               }
               sx={{
-                marginTop: 2,
-                padding: '15px 20px',
-                color: alpha('#ffffff', 1),
-                background: '#2E9E4E',
-                '&:hover': {
-                  backgroundColor: '#15406E',
-                  color: alpha('#fff', 1),
-                }
+                height: 48,
+                fontSize: '0.9375rem',
+                color: '#FFFFFF',
+                background: 'linear-gradient(110deg, #0F52AE 0%, #1478B8 60%, #1E9A55 120%)',
+                boxShadow: '0 8px 20px -8px rgba(15, 82, 174, 0.55)',
+                '&:hover': { background: 'linear-gradient(110deg, #0B418E 0%, #11679E 60%, #17834A 120%)' },
+                '&.Mui-disabled': { color: '#FFFFFF', opacity: 0.7 },
               }}
             >
-              {isSubmitting ? 'Logging in...' : 'Log In'}
+              {isSubmitting ? 'Signing in…' : 'Sign in to HospitalCare'}
             </Button>
           </Box>
         </form>

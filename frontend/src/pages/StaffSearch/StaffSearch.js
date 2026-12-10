@@ -1,7 +1,7 @@
 import { Add, Edit } from '@mui/icons-material';
 import { Box, Button, Grid, IconButton, TextField } from '@mui/material';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import DataGrid from 'react-data-grid';
+import DataGrid from '../../components/Table/HCDataGrid';
 import IF from '../../components/ui/IF';
 import { getStaffRecords } from '../../services/api/StaffApi';
 import SearchPageLayout from '../../components/layouts/SearchPageLayout/SearchPageLayout';

@@ -1,99 +1,93 @@
 import { useState } from 'react';
-import { Card, CardHeader, Divider, Typography, Avatar, Accordion, AccordionDetails, AccordionSummary } from '@mui/material';
-import { Box } from '@mui/system';
+import { Box, Card, Collapse, Divider, IconButton, Stack, Typography } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { motion, radius } from '../../../theme/tokens';
 
-const WidgetCard = ({ title, subTitle, icon, action, body, expandable, onExpand, bodyPadding = 1.5, ...other }) => {
+// Titled card used for filter panels and grouped content.
+// Props are unchanged from the previous version.
+const WidgetCard = ({ title: rawTitle, subTitle, icon, action, body, expandable, onExpand, bodyPadding = 1.5, sx, ...other }) => {
   const [isExpanded, setIsExpanded] = useState(true);
-  let avatar = null;
-  if (icon) {
-    avatar = <Avatar sx={{ bgcolor: 'transparent', marginRight: '0!important' }}>{icon}</Avatar>;
-  }
+  // Result cards are often passed no title; label them instead of showing an empty bar.
+  const title = rawTitle ?? (expandable ? 'Results' : rawTitle);
 
-  const clickSummary = (event) => event.stopPropagation();
-
-  const ExpandCollapseClickHandler = () => {
+  const toggle = () => {
     setIsExpanded((prevVal) => !prevVal);
     if (onExpand) {
       onExpand(isExpanded);
     }
   };
 
-  return (
-    expandable
-      ? (
-        <Card elevation={6} {...other} sx={{ overflowX: 'auto' }}>
-          <Accordion expanded={isExpanded} sx={{ height: '20%' }}>
-            <AccordionSummary
-              expandIcon={<ExpandMoreIcon onClick={ExpandCollapseClickHandler} />}
-              aria-controls="panel1a-content"
-              id="panel1a-header"
-              sx={{ minHeight: '40px !important', pl: '8px' }}
-            >
-              <CardHeader
-                onClick={clickSummary}
-                sx={{
-                  py: 0,
-                  pl: '1px',
-                  '.MuiCardHeader-avatar': {
-                    marginRight: 0,
-                  },
-                  '.MuiCardHeader-action': {
-                    marginY: 'auto',
-                  },
-                }}
-                title={
-                  <Box sx={{ display: 'flex' }}>
-                    <Typography color="textSecondary" variant="h5" sx={{ fontWeight: 'large', p: 1, }}>
-                      <b>{title}</b>
-                    </Typography>
-
-                    <Typography color="textSecondary" variant="subtitle1" sx={{ ml: 1, alignContent: 'right' }}>
-                      {subTitle}
-                    </Typography>
-                  </Box>
-        }
-                avatar={avatar}
-                action={action}
-              />
-            </AccordionSummary>
-            <Divider />
-            <AccordionDetails sx={{ p: 0 }}>
-              <Box sx={{ p: bodyPadding }}>{body}</Box>
-            </AccordionDetails>
-          </Accordion>
-        </Card>)
-      : (
-        <Card {...other}>
-          <CardHeader
-            sx={{
-              py: 0,
-              pl: 1,
-              '.MuiCardHeader-avatar': {
-                marginRight: 0,
-              },
-              '.MuiCardHeader-action': {
-                margin: 'auto 0',
-              },
-            }}
-            title={
-              <Box sx={{ display: 'flex' }}>
-                <Typography color="textSecondary" variant="subtitle1" sx={{ fontWeight: 'medium' }}>
-                  {title}
-                </Typography>
-
-                <Typography color="textSecondary" variant="subtitle1" sx={{ ml: 1 }}>
-                  {subTitle}
-                </Typography>
-              </Box>
-        }
-            avatar={avatar}
-            action={action}
+  const header = (
+    <Stack
+      direction="row"
+      alignItems="center"
+      spacing={1.25}
+      onClick={expandable ? toggle : undefined}
+      sx={{
+        px: 2,
+        minHeight: 48,
+        cursor: expandable ? 'pointer' : 'default',
+        userSelect: expandable ? 'none' : 'auto',
+      }}
+    >
+      {icon && (
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 28,
+            height: 28,
+            borderRadius: `${radius.sm}px`,
+            bgcolor: 'action.hover',
+            color: 'text.secondary',
+            '& svg': { fontSize: 17 },
+          }}
+        >
+          {icon}
+        </Box>
+      )}
+      <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1, flexGrow: 1, minWidth: 0 }}>
+        <Typography component="div" variant="subtitle1" sx={{ fontWeight: 600, fontSize: '0.9375rem', '& .MuiBox-root': { p: 0 } }}>
+          {title}
+        </Typography>
+        {subTitle && (
+          <Typography component="div" variant="body2" color="text.secondary" noWrap>
+            {subTitle}
+          </Typography>
+        )}
+      </Box>
+      {action && (
+        <Box onClick={(e) => e.stopPropagation()} sx={{ display: 'flex', alignItems: 'center' }}>
+          {action}
+        </Box>
+      )}
+      {expandable && (
+        <IconButton size="small" aria-label={isExpanded ? 'Collapse' : 'Expand'} aria-expanded={isExpanded}>
+          <ExpandMoreIcon
+            fontSize="small"
+            sx={{ transition: `transform ${motion.base} ${motion.ease}`, transform: isExpanded ? 'rotate(180deg)' : 'none' }}
           />
+        </IconButton>
+      )}
+    </Stack>
+  );
+
+  return (
+    <Card {...other} sx={{ overflow: 'visible', ...sx }}>
+      {header}
+      {expandable ? (
+        <Collapse in={isExpanded} timeout={180}>
+          <Divider />
+          <Box sx={{ p: bodyPadding, overflowX: 'auto' }}>{body}</Box>
+        </Collapse>
+      ) : (
+        <>
           <Divider />
           <Box sx={{ p: bodyPadding }}>{body}</Box>
-        </Card>
-      )
+        </>
+      )}
+    </Card>
   );
 };
 

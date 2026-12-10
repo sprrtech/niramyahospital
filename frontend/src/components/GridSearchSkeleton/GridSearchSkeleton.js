@@ -3,8 +3,24 @@ import { Box } from '@mui/system';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
+import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
 import IF from '../ui/IF';
 import { SortDirection } from '../../utils/constants';
+
+const TableSurface = ({ children }) => (
+  <Box
+    sx={{
+      border: '1px solid',
+      borderColor: 'divider',
+      borderRadius: '12px',
+      bgcolor: 'background.paper',
+      overflow: 'auto',
+      boxShadow: (th) => th.tokens?.shadowSm,
+    }}
+  >
+    {children}
+  </Box>
+);
 
 const GridSearchSkeleton = ({
   children = null,
@@ -25,7 +41,7 @@ const GridSearchSkeleton = ({
         {columns?.map((col) => (
           <TableCell
             key={`Sketeton-Table-Col-${col.key}`}
-            sx={{ whiteSpace: 'nowrap', fontWeight: 'bold' }}
+            sx={{ whiteSpace: 'nowrap' }}
           >
             {t(`Column_${col.name}`, t(col.name))}
           </TableCell>
@@ -36,7 +52,7 @@ const GridSearchSkeleton = ({
 
   const dataGridHeader = (
     <Box
-      className="rdg-header-row-custom" role="row" sx={{ py: 1 }}
+      className="rdg-header-row-custom" role="row" sx={{ width: 'max-content', minWidth: '100%' }}
     >
       {columns?.map((col) => {
         const sortField = col.SortField ?? col.ColField;
@@ -45,7 +61,18 @@ const GridSearchSkeleton = ({
             role="columnheader"
             className="rdg-cell"
             key={`Sketeton-Table-Col-${col.key}`}
-            sx={{ whiteSpace: 'nowrap', width: col?.width || col?.minWidth, textAlign: 'left', display: 'flex', alignItems: 'center' }}
+            sx={{
+              whiteSpace: 'nowrap',
+              flex: '1 0 auto',
+              width: col?.width || col?.minWidth || 150,
+              minWidth: col?.width || col?.minWidth || 150,
+              px: 2,
+              textAlign: 'left',
+              display: 'flex',
+              alignItems: 'center',
+              borderRight: '1px solid var(--hc-border)',
+              '&:last-of-type': { borderRight: 'none' },
+            }}
           >
             {col?.orderable
               ? (
@@ -86,7 +113,7 @@ const GridSearchSkeleton = ({
   if (isLoadingGridSetting) {
     return (
       <Box>
-        <Skeleton sx={{ height: 450 }} variant="rectangular" animation="pulse" />
+        <Skeleton sx={{ height: 450, borderRadius: '12px' }} variant="rectangular" animation="pulse" />
       </Box>
     );
   }
@@ -97,10 +124,16 @@ const GridSearchSkeleton = ({
       <TableBody>
         <TableRow>
           <TableCell
-            sx={{ textAlign: 'center' }}
+            sx={{ textAlign: 'center', borderBottom: 0 }}
             colSpan={columns.length ?? 1}
           >
-            <Typography variant="subtitle1">{t('Error_NoItemsFound')}</Typography>
+            <Box sx={{ py: 5, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+              <Box sx={{ width: 40, height: 40, borderRadius: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: 'action.hover', color: 'text.secondary' }}>
+                <InboxOutlinedIcon fontSize="small" />
+              </Box>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>{t('Error_NoItemsFound')}</Typography>
+              <Typography variant="caption" color="text.secondary">Try changing the filters or search again.</Typography>
+            </Box>
           </TableCell>
         </TableRow>
       </TableBody>
@@ -109,7 +142,8 @@ const GridSearchSkeleton = ({
 
   if (isDataGrid) {
     return (
-      isLoading
+      <TableSurface>
+        {isLoading
         ? (
           <Box
             className={theme?.dataGrid?.className}
@@ -120,17 +154,20 @@ const GridSearchSkeleton = ({
             {dataGridHeader}
             {gridRowsContent}
           </Box>
-        ) : children
+        ) : children}
+      </TableSurface>
     );
   }
   return (
-    isLoading
+    <TableSurface>
+      {isLoading
       ? (
         <Table sx={{ minWidth: 750 }} size="small" stickyHeader>
           {tableHead}
           <TableBody>{tableRowsContent}</TableBody>
         </Table>
-      ) : customChildren
+      ) : customChildren}
+    </TableSurface>
   );
 };
 

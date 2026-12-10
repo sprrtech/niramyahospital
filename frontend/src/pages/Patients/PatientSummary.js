@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState, } from 'react';
 import { useTranslation } from 'react-i18next';
-import DataGrid from 'react-data-grid';
+import DataGrid from '../../components/Table/HCDataGrid';
 import SearchPageLayout from '../../components/layouts/SearchPageLayout/SearchPageLayout';
 import { getPatientSearchAll } from '../../services/api/PatientApi';
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, IconButton, TablePagination, TextField, Typography } from '@mui/material';
@@ -203,7 +203,7 @@ const PatientTable = ({ isLoading, dataRows, dataCount, onPageNumChange, onPageS
     },
     {
       key: '', // unique key for the column
-      name: 'Action', // column header name
+      name: 'History', // column header name
       // editable: true, // make the column editable
       sortable: true, // enable sorting
       renderCell: ({ row }) => (

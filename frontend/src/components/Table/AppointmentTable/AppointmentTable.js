@@ -1,6 +1,6 @@
 import { Box, Button, IconButton, TablePagination, ToggleButton, ToggleButtonGroup, Tooltip } from '@mui/material';
 import React, { useMemo, useState } from 'react';
-import DataGrid from 'react-data-grid';
+import DataGrid from '../HCDataGrid';
 import DoctorActionModal from './DoctorActionModal';
 import LabActionModal from './LabActionModal';
 import IF from '../../ui/IF';

@@ -7,7 +7,6 @@ import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 import { Box, Button, FormHelperText, TextField, InputAdornment, IconButton } from '@mui/material';
-import { alpha, styled } from '@mui/material/styles';
 import VpnKeyIcon from '@mui/icons-material/VpnKey';
 import LockIcon from '@mui/icons-material/Lock';
 import Visibility from '@mui/icons-material/Visibility';
@@ -16,31 +15,8 @@ import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import useMounted from '../../../../hooks/useMounted';
 import UserApi from '../../../../services/api/UserApi';
 
-// - Style(s) -
-const textColor = alpha('#f4f5f7', 0.8);
-const CustomTextField = styled(TextField)({
-  '& input': {
-    color: textColor,
-  },
-  '& label.Mui-focused': {
-    color: textColor,
-  },
-  '& .MuiInput-underline:after': {
-    borderBottomColor: textColor,
-  },
-  '& .MuiOutlinedInput-root': {
-    '& fieldset': {
-      borderColor: textColor,
-    },
-    '&:hover fieldset': {
-      borderColor: '#6b778c',
-    },
-    '&.Mui-focused fieldset': {
-      borderColor: textColor,
-    },
-  },
-});
-// - Style(s) -
+// Themed field (works in light and dark mode).
+const CustomTextField = (props) => <TextField size="medium" {...props} />;
 
 const SignupSchema = Yup.object().shape({
   newPassword: Yup.string()
@@ -127,7 +103,7 @@ const ClientPasswordForm = ({ tokenId, ...otherProps }) => {
                     aria-label="toggle password visibility"
                     onClick={() => setShowNewPassword((show) => !show)}
                     edge="end"
-                    sx={{ color: textColor }}
+                    sx={{ color: 'text.secondary' }}
                   >
                     {showNewPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
                   </IconButton>
@@ -160,7 +136,7 @@ const ClientPasswordForm = ({ tokenId, ...otherProps }) => {
                     aria-label="toggle password visibility"
                     onClick={() => setShowConfirmPassword((show) => !show)}
                     edge="end"
-                    sx={{ color: textColor }}
+                    sx={{ color: 'text.secondary' }}
                   >
                     {showConfirmPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
                   </IconButton>
@@ -177,12 +153,11 @@ const ClientPasswordForm = ({ tokenId, ...otherProps }) => {
             <Button
               color="primary"
               disabled={isSubmitting}
-              // fullWidth
               size="large"
               type="submit"
               variant="contained"
               startIcon={<VpnKeyIcon fontSize="small" />}
-              sx={{ color: alpha('#FFFFFF', 0.8) }}
+              fullWidth
             >
               {t('Btn_ChangeMyPassword')}
             </Button>

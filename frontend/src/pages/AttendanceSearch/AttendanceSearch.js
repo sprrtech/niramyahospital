@@ -1,3 +1,4 @@
+import { alpha as hcAlpha } from '@mui/material/styles';
 import {
   Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle,
   Divider, FormControl, Grid, IconButton, InputLabel, MenuItem,
@@ -8,7 +9,7 @@ import { LoadingButton } from '@mui/lab';
 import { DatePicker } from '@mui/x-date-pickers';
 import { format } from 'date-fns';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import DataGrid from 'react-data-grid';
+import DataGrid from '../../components/Table/HCDataGrid';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import GridSearchSkeleton from '../../components/GridSearchSkeleton/GridSearchSkeleton';
@@ -38,7 +39,7 @@ const ATTENDANCE_COLORS = {
   Leave: { bg: '#e3f2fd', color: '#1565c0' },
   Overtime: { bg: '#f3e5f5', color: '#6a1b9a' },
   Holiday: { bg: '#fce4ec', color: '#880e4f' },
-  WeekOff: { bg: '#eceff1', color: '#37474f' },
+  WeekOff: { bg: '#eceff1', color: '#7A8394' },
 };
 
 const PERSON_TYPES = ['All', 'Doctor', 'Staff'];
@@ -61,12 +62,12 @@ const fmtDate = (d) => (d ? format(new Date(d), 'dd-MM-yyyy') : '—');
 
 const AttendanceChip = ({ type }) => {
   if (!type) return <Chip label="—" size="small" variant="outlined" sx={{ fontSize: 11 }} />;
-  const style = ATTENDANCE_COLORS[type] ?? { bg: '#f5f5f5', color: '#333' };
+  const style = ATTENDANCE_COLORS[type] ?? { bg: '#f5f5f5', color: '#7A8394' };
   return (
     <Chip
       label={type}
       size="small"
-      sx={{ fontSize: 11, backgroundColor: style.bg, color: style.color, fontWeight: 600 }}
+      sx={{ fontSize: 11, backgroundColor: hcAlpha(style.color, 0.12), color: style.color, border: `1px solid ${hcAlpha(style.color, 0.24)}`, fontWeight: 600 }}
     />
   );
 };

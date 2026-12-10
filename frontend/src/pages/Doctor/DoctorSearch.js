@@ -1,13 +1,14 @@
 import { Add, Delete, Edit } from '@mui/icons-material';
 import { Box, Button, IconButton } from '@mui/material';
 import React, { useCallback, useEffect, useState } from 'react';
-import DataGrid from 'react-data-grid';
+import DataGrid from '../../components/Table/HCDataGrid';
 import DoctorAddEditModal from './AddEditDoctorModal';
 import IF from '../../components/ui/IF';
 import { deleteDoctorByDoctorID, getDoctorsList } from '../../services/api/DoctorApi';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 import GridSearchSkeleton from '../../components/GridSearchSkeleton/GridSearchSkeleton';
+import PageHeader, { PageContainer } from '../../components/ui/PageHeader';
 
 const rowKeyGetter = (row) => row.DoctorID;
 
@@ -124,18 +125,21 @@ const DoctorSearch = () => {
   };
 
   return (
-    <Box py={3} px={3}>
-      <Box p={1} sx={{ textAlign: 'right' }}>
-        <Button
-          variant="contained"
-          size="small"
-          startIcon={<Add
-            fontSize="small"
-          />}
-          onClick={toggleAddModal}
-        >Add Doctor
-        </Button>
-      </Box>
+    <PageContainer>
+      <PageHeader
+        title="Doctors"
+        subtitle="Doctor profiles, rooms and OPD fees."
+        breadcrumbs={[{ to: '/', text: 'Home' }, { text: 'Doctors' }]}
+        actions={(
+          <Button
+            variant="contained"
+            startIcon={<Add fontSize="small" />}
+            onClick={toggleAddModal}
+          >
+            Add Doctor
+          </Button>
+        )}
+      />
       <GridSearchSkeleton isLoading={isLoading}>
         <DataGrid
           className="rdg-light"
@@ -154,7 +158,7 @@ const DoctorSearch = () => {
           onSuccess={handleAddEditSuccess}
         />
       </IF>
-    </Box>
+    </PageContainer>
   );
 };
 

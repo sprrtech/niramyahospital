@@ -1,7 +1,7 @@
 import { Add } from '@mui/icons-material';
 import { Box, Button, Checkbox, FormControl, Grid, InputLabel, MenuItem, Select, TextField } from '@mui/material';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import DataGrid from 'react-data-grid';
+import DataGrid from '../../components/Table/HCDataGrid';
 import IF from '../../components/ui/IF';
 import { getPayrollRecords } from '../../services/api/PayrollApi';
 import { format } from 'date-fns';
